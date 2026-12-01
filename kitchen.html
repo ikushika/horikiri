@@ -116,6 +116,17 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .card.fresh{box-shadow:0 0 0 3px rgba(232,101,15,.35);animation:fresh 1.6s ease-in-out 3}
 @keyframes fresh{50%{box-shadow:0 0 0 6px rgba(232,101,15,.12)}}
 .card.s-done{background:#FAFAF8;opacity:.78}
+/* 作成済み：カード全体を薄いグレーに（受け渡しボタンはそのまま） */
+.card.made{background:#ECEAE6;border-color:#D9D4CC;box-shadow:none}
+.card.made .c-time,.card.made .c-name,.card.made .c-items{color:#6F6960}
+.made-chk{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:14px;font-weight:700;cursor:pointer;user-select:none;-webkit-user-select:none}
+.made-chk input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.made-chk .box{width:22px;height:22px;border:2px solid var(--ink);border-radius:5px;display:grid;place-items:center;background:#fff;flex:none}
+.made-chk input:checked + .box{background:var(--ink)}
+.made-chk input:checked + .box::after{content:"";width:10px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.made-chk input:focus-visible + .box{outline:3px solid var(--blue-weak);outline-offset:2px}
+.made-chk input:disabled + .box{opacity:.5}
+.card.made .made-chk{background:#F6F5F2;border-color:#CFC9C0}
 .card.s-cancel,.card.s-pending{opacity:.55;background:#F7F5F2}
 .c-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .c-time{font-size:28px;font-weight:800;line-height:1}
@@ -1284,7 +1295,8 @@ function renderList() {
 function card(o, now) {
   const ts = timeState(o, now), pending = o.payState === PS.PENDING || o.payState === PS.FAILED;
   const fresh = S.fresh[o.id] && Date.now() - S.fresh[o.id] < 15 * 60000 && o.status === ST.NEW;
-  const cls = ['card', o.status === ST.DONE ? 's-done' : o.status === ST.CANCEL ? 's-cancel' : pending ? 's-pending' : 's-new', ts, fresh ? 'fresh' : ''].join(' ');
+  const canMake = !pending && o.status === ST.NEW, made = canMake && !!o.made;
+  const cls = ['card', o.status === ST.DONE ? 's-done' : o.status === ST.CANCEL ? 's-cancel' : pending ? 's-pending' : 's-new', ts, fresh ? 'fresh' : '', made ? 'made' : ''].join(' ');
   const tags = [];
   if (fresh) tags.push('<span class="tag new">NEW</span>');
   if (ts === 'late') tags.push('<span class="tag late">時間を過ぎています</span>');
@@ -1305,7 +1317,8 @@ function card(o, now) {
     else acts = '<button class="btn line" data-act="undo" data-id="' + esc(o.id) + '"' + (busy ? ' disabled' : '') + '>' + (o.status === ST.DONE ? '受け渡し前に戻す' : 'キャンセルを取り消す') + '</button>';
   }
   return '<article class="' + cls + '" data-id="' + esc(o.id) + '">' +
-    '<div class="c-top"><span class="c-time num">' + esc(o.time) + '</span><span class="c-id">No.' + esc(o.id) + '</span>' + tags.join('') + '</div>' +
+    '<div class="c-top"><span class="c-time num">' + esc(o.time) + '</span><span class="c-id">No.' + esc(o.id) + '</span>' + tags.join('') +
+    (canMake ? '<label class="made-chk"><input type="checkbox" data-made="' + esc(o.id) + '"' + (made ? ' checked' : '') + (S.busyMade && S.busyMade[o.id] ? ' disabled' : '') + '><span class="box" aria-hidden="true"></span>作成済み</label>' : '') + '</div>' +
     '<div class="c-name">' + esc(o.name) + '<small>様</small>' + (tel ? '<a class="c-tel" href="tel:' + esc(tel) + '">' + esc(o.phone) + '</a>' : '') + '</div>' +
     '<ul class="c-items">' + items + '</ul>' +
     '<div class="c-meta">' + pay + '<span class="chop' + (o.chopsticks === '不要' ? ' no' : '') + '">お箸 ' + esc(o.chopsticks || '必要') + '</span>' +
@@ -1324,7 +1337,7 @@ function renderSide() {
   const map = {};
   S.orders.filter(isValid).forEach(o => (o.lines || []).forEach(l => {
     const m = map[l.name] || (map[l.name] = { total: 0, open: 0, opts: {} });
-    m.total += l.qty; if (o.status !== ST.DONE) m.open += l.qty;
+    m.total += l.qty; if (o.status !== ST.DONE && !o.made) m.open += l.qty;
     (l.options || []).forEach(x => { m.opts[x] = (m.opts[x] || 0) + l.qty; });
   }));
   const names = Object.keys(map).sort((a, b) => map[b].total - map[a].total);
@@ -2148,6 +2161,22 @@ async function setStatus(id, status, opts) {
     toast((err && err.name !== 'TypeError' && err.message) || '通信できませんでした。もう一度押してください', null, true);
   }
 }
+/* ===== 作成済み（お弁当を作り終えた印。どの端末で付けても同じになる） ===== */
+async function setMade(id, made) {
+  const o = S.orders.find(x => x.id === id); if (!o) return;
+  const prev = !!o.made;
+  S.busyMade = S.busyMade || {};
+  o.made = made; S.busyMade[id] = true; render();
+  try {
+    const d = await apiPost({ action: 'made', key: S.key, order: id, made: made });
+    if (!d || !d.ok) throw new Error((d && d.error) || '変更できませんでした');
+  } catch (err) {
+    const cur = S.orders.find(x => x.id === id); if (cur) cur.made = prev;
+    toast((err && err.name !== 'TypeError' && err.message) || '通信できませんでした。もう一度押してください', null, true);
+  } finally {
+    delete S.busyMade[id]; render();
+  }
+}
 function confirmBox(title, text, yes, kind) {
   return new Promise(res => {
     $('#cfTitle').textContent = title; $('#cfText').textContent = text; $('#cfYes').textContent = yes;
@@ -2400,6 +2429,7 @@ const Demo = (function () {
       }
       const o = (orders || []).find(x => x.id === b.order);
       if (!o) return Promise.resolve({ ok: false, error: '注文が見つかりません' });
+      if (b.action === 'made') { o.made = !!b.made; return new Promise(r => setTimeout(() => r({ ok: true, order: o.id, made: o.made }), 300)); }
       o.status = b.status;
       return new Promise(r => setTimeout(() => r({ ok: true, order: o.id, status: o.status }), 300));
     }
@@ -2439,6 +2469,9 @@ function bind() {
   $('#retryBtn').onclick = () => { S.gen++; S.loading = false; refresh(); };
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { S.filter = b.dataset.f; renderTabs(); renderList(); } });
   $('#days').addEventListener('click', e => { const b = e.target.closest('[data-date]'); if (b) goDate(b.dataset.date); });
+  $('#list').addEventListener('change', e => {
+    const c = e.target.closest('input[data-made]'); if (c) setMade(c.dataset.made, c.checked);
+  });
   $('#list').addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const id = b.dataset.id, o = S.orders.find(x => x.id === id); if (!o) return;

@@ -718,6 +718,35 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
 .hr-seg button{flex:none;height:34px;padding:0 12px;font-size:13px}
 table.st.mini-t{min-width:480px}
 .st.mini-t tbody tr{cursor:default}
+
+/* ---------- お客様（新規・リピーター・常連） ---------- */
+.cust{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;line-height:1.5;align-self:center;white-space:nowrap}
+.cust b{font-weight:800;margin-left:2px}
+.cust .star{width:12px;height:12px;fill:currentColor;flex:none}
+.cust.new{background:var(--green-weak);color:var(--green)}
+.cust.repeat{background:var(--blue-weak);color:var(--blue)}
+.cust.regular{background:#FFF0C2;color:#7A4F00}
+.wk-cust{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:14px;font-weight:600;line-height:1.5}
+.wk-cust.busy{color:var(--sub);font-weight:500}
+.wk-cust .btn{height:34px;font-size:13px;padding:0 10px;margin-left:auto}
+.wk-cust .cx{font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;background:#EEE;color:#555}
+.cust-hd .btn{margin-left:auto;height:36px;font-size:13px;padding:0 12px;flex:none}
+.cust-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 10px}
+@media (min-width:641px) and (max-width:960px){.cust-k{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cust-k>div{background:var(--bg);border-radius:10px;padding:8px 10px;min-width:0}
+.cust-k small{display:block;font-size:11.5px;color:var(--sub);font-weight:700}
+.cust-k b{display:block;font-size:21px;line-height:1.3}
+.cust-k b em{font-style:normal;font-size:12px;font-weight:600;color:var(--sub);margin-left:2px}
+.cust-k span{display:block;font-size:11.5px;color:var(--sub)}
+.cust-k .msg{grid-column:1/-1;background:none;font-size:13.5px;color:var(--sub);text-align:center;padding:16px 8px;line-height:1.6}
+.st td small.sub{display:block;font-size:11.5px;color:var(--sub);font-weight:500;margin-top:1px}
+.st td small.away{color:#B4530A;font-weight:700}
+.st td.ct-name{white-space:normal;min-width:130px;font-weight:700}
+.st td.ct-name small{font-weight:500}
+.cust-empty{font-size:13.5px;color:var(--sub);text-align:center;padding:26px 8px;line-height:1.7}
+.cs-n{display:flex;align-items:center;gap:10px}
+.cs-n input{width:96px!important;text-align:center;font-size:20px!important;font-weight:700}
+.cs-eg{font-size:12.5px;color:var(--sub);margin-top:6px;line-height:1.6}
 .st.mini-t tbody tr:hover td{background:transparent}
 .st.mini-t tr.peak td{background:var(--orange-weak)}
 
@@ -924,6 +953,19 @@ table.st.mini-t{min-width:480px}
         <div class="tbl-wrap"><table class="st mini-t" id="sHourT"></table></div>
       </div>
     </div>
+    <div class="sales-2col" id="sCust">
+      <div class="panel">
+        <div class="chart-hd cust-hd"><h2><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6 6 0 0 1 3.5 6"/></svg>お客様<small style="margin-left:6px">電話番号で数えています・今日まで</small></h2>
+          <button type="button" class="btn line" id="custSetBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>区分の決め方</button></div>
+        <div class="cust-k" id="sCustK"></div>
+        <div class="tbl-wrap"><table class="st mini-t" id="sCustT"></table></div>
+        <p class="rank-note" id="sCustNote"></p>
+      </div>
+      <div class="panel">
+        <div class="chart-hd"><h2><svg class="i" viewBox="0 0 24 24"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9z"/></svg>2回以上来たお客様<small style="margin-left:6px">来店回数順・全期間</small></h2></div>
+        <div id="sCustTop"></div>
+      </div>
+    </div>
     <div class="sales-grid">
       <div class="panel">
         <h2><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>日ごとの内訳<small>日付をタップするとその日の注文へ</small></h2>
@@ -1030,6 +1072,15 @@ table.st.mini-t{min-width:480px}
 </div>
 
 <!-- 確認ダイアログ -->
+<div class="modal" id="custSet" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="csTitle">
+    <h3 id="csTitle">お客様の区分の決め方</h3>
+    <p>電話番号ごとに、来店した日を数えます（同じ日の注文は1回）。キャンセルした注文は数えません。</p>
+    <div class="fl"><span>常連にする回数</span><div class="cs-n"><input type="number" id="csReg" min="2" max="50" step="1" inputmode="numeric" aria-label="常連にする回数"><b>回目から常連</b></div><div class="cs-eg" id="csEg"></div></div>
+    <label class="fl"><span>数えない電話番号<small>任意・スタッフが自分の番号で入れた注文など</small></span><textarea id="csEx" rows="3" placeholder="例）09012345678（1行に1つ、またはカンマで区切る）"></textarea></label>
+    <div class="modal-acts"><button class="btn ghost" id="csNo" type="button">やめる</button><button class="btn primary" id="csYes" type="button">保存する</button></div>
+  </div>
+</div>
 <div class="modal" id="confirm" hidden>
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
     <h3 id="cfTitle"></h3>
@@ -1219,6 +1270,7 @@ table.st.mini-t{min-width:480px}
           <label class="fl"><span>お名前<small>任意</small></span><input type="text" id="wkName" maxlength="40" autocomplete="off" placeholder="例）堀切"></label>
           <label class="fl"><span>電話番号<small>任意</small></span><input type="tel" id="wkPhone" inputmode="tel" maxlength="15" autocomplete="off" placeholder="例）09012345678"></label>
         </div>
+        <div class="wk-cust" id="wkCust" hidden aria-live="polite"></div>
         <div class="f2">
           <div class="fl"><span>お箸</span><div class="seg2" id="wkChop"><button type="button" data-c="必要" class="on">必要</button><button type="button" data-c="不要">不要</button></div></div>
           <label class="fl"><span>クーポン<small>任意・1人1回のものは電話番号も</small></span><input type="text" id="wkCoupon" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例）LINE100"></label>
@@ -1691,13 +1743,13 @@ function card(o, now) {
   return '<article class="' + cls + '" data-id="' + esc(o.id) + '">' +
     '<div class="c-top"><span class="c-time num">' + esc(o.time) + '</span><span class="c-id">No.' + esc(o.id) + '</span>' + tags.join('') +
     (canMake ? '<label class="made-chk"><input type="checkbox" data-made="' + esc(o.id) + '"' + (made ? ' checked' : '') + '><span class="box" aria-hidden="true"></span>作成済み' + prog + '</label>' : '') + '</div>' +
-    '<div class="c-name">' + nameHtml(o) + (tel ? '<a class="c-tel" href="tel:' + esc(tel) + '">' + esc(o.phone) + '</a>' : '') + '</div>' +
+    '<div class="c-name">' + nameHtml(o) + custBadge(o) + (tel ? '<a class="c-tel" href="tel:' + esc(tel) + '">' + esc(o.phone) + '</a>' : '') + '</div>' +
     '<ul class="c-items">' + items + '</ul>' +
     '<div class="c-meta">' + pay + '<span class="chop' + (o.chopsticks === '不要' ? ' no' : '') + '">お箸 ' + esc(o.chopsticks || '必要') + '</span>' +
     (o.coupon ? '<span class="cp">クーポン ' + esc(o.coupon) + (o.discount ? '（−' + yen(o.discount) + '）' : '') + '</span>' : '') + '</div>' + ptSel +
     (o.note ? '<div class="c-note">備考：' + esc(o.note) + '</div>' : '') +
     (acts ? '<div class="c-acts">' + acts + '</div>' : '') +
-    '<div class="c-sub">受付 ' + (o.created ? esc(md(jstDateOf(o.created)) + ' ' + hmOf(o.created)) : '—') + (o.source ? '・' + esc(srcLabel(o.source)) : '') + '</div>' +
+    '<div class="c-sub">受付 ' + (o.created ? esc(md(jstDateOf(o.created)) + ' ' + hmOf(o.created)) : '—') + (o.source ? '・' + esc(srcLabel(o.source)) : '') + custPrev(o) + '</div>' +
     '</article>';
 }
 const STORE_PAY = ['現金', 'カード', 'QR・電子マネー'];
@@ -1733,6 +1785,15 @@ function nameHtml(o) {
   const no = shortNo(o.id);
   return '<span class="c-walk">店頭</span>' + (o.name ? esc(o.name) + '<small>様</small><span class="c-no2">' + no + '番</span>' : '<b class="c-no num">' + no + '</b><small>番</small>');
 }
+// お客様の区分（電話番号で数える。同じ日の注文は1回）
+const CUST_LAB = { new: '新規', repeat: 'リピーター', regular: '常連' };
+const STAR_SVG = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9z"/></svg>';
+function custChip(tier, n) {
+  if (!CUST_LAB[tier]) return '';
+  return '<span class="cust ' + tier + '" title="' + (n ? n + '回目のご来店' : CUST_LAB[tier]) + '">' + (tier === 'regular' ? STAR_SVG : '') + CUST_LAB[tier] + (tier !== 'new' && n ? '<b class="num">' + n + '回目</b>' : '') + '</span>';
+}
+const custBadge = o => o.cust && o.cust.n && isValid(o) ? custChip(o.cust.tier, o.cust.n) : '';
+const custPrev = o => o.cust && o.cust.prev && isValid(o) ? '・前回 ' + esc(md(o.cust.prev)) + '（' + dayDiff(o.cust.prev, o.date) + '日ぶり）' : '';
 const custName = o => o.name ? o.name + '様' : o.source === 'store' ? '店頭 ' + shortNo(o.id) + '番' : '';
 function jstDateOf(ms) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
@@ -2580,7 +2641,74 @@ function renderSales() {
   renderSalesTable(d, act, res);
   renderRank(d);
   renderBreakdowns(d);
+  renderCustomers(d);
   renderPeriod();
+}
+function renderCustomers(d) {
+  const c = d.customers;
+  if (!c || !Array.isArray(c.tiers)) {
+    $('#sCustK').innerHTML = '<div class="msg">' + esc(OLD_GAS) + '</div>'; $('#sCustT').innerHTML = ''; $('#sCustNote').textContent = ''; $('#sCustTop').innerHTML = '';
+    $('#custSetBtn').hidden = true; return;
+  }
+  $('#custSetBtn').hidden = false;
+  const R = c.regular, T = {}; c.tiers.forEach(t => { T[t.key] = t; });
+  const tot = c.tiers.reduce((t, x) => t + x.sales, 0), ord = c.tiers.reduce((t, x) => t + x.orders, 0);
+  const idS = tot - T.none.sales, repS = T.repeat.sales + T.regular.sales;
+  const rate = c.firstTimers ? Math.round(c.returned / c.firstTimers * 100) : null;
+  const k = (lab, v, sub) => '<div><small>' + lab + '</small><b class="num">' + v + '</b><span>' + sub + '</span></div>';
+  $('#sCustK').innerHTML = !ord ? '<div class="msg">' + (d.from > d.today ? 'この期間はまだ始まっていません' : 'この期間の注文はまだありません') + '</div>' :
+    k('お客様', c.customers + '<em>人</em>', '電話番号がわかる方') +
+    k('新規のお客様', c.firstTimers + '<em>人</em>', 'この期間にはじめて') +
+    k('2回目に来てくれた', rate == null ? '—' : rate + '<em>%</em>', rate == null ? '新規の方がまだいません' : '新規 ' + c.firstTimers + '人のうち ' + c.returned + '人') +
+    k('リピーター・常連の売上', idS ? Math.round(repS / idS * 100) + '<em>%</em>' : '—', '電話番号がわかる注文のうち');
+  const range = { new: '1回目', repeat: R > 3 ? '2〜' + (R - 1) + '回目' : R === 3 ? '2回目' : '—', regular: R + '回目から', none: '数えない番号も' };
+  const best = Math.max(0, ...c.tiers.filter(t => t.key !== 'none').map(t => t.sales));
+  $('#sCustT').innerHTML = !ord ? '' : '<thead><tr><th>区分</th><th>お客様</th><th>注文</th><th>売上</th><th>割合</th><th>客単価</th></tr></thead><tbody>' +
+    c.tiers.map(t => {
+      const z = !t.orders, head = t.key === 'none' ? '<span>電話番号なし</span>' : custChip(t.key, 0);
+      return '<tr class="' + (z ? 'zero' : t.key !== 'none' && t.sales === best && best > 0 ? 'peak' : '') + '"><td>' + head + '<small class="sub">' + range[t.key] + '</small></td>' +
+        '<td>' + (t.key === 'none' || z ? '—' : t.customers + '人') + '</td><td>' + (t.orders ? t.orders + '件' : '—') + '</td><td class="strong">' + (z ? '—' : yen(t.sales)) + '</td>' +
+        '<td>' + (tot && !z ? Math.round(t.sales / tot * 100) + '%' : '—') + '</td><td>' + (t.orders ? yen(Math.round(t.sales / t.orders)) : '—') + '</td></tr>';
+    }).join('') + '</tbody>';
+  $('#sCustNote').textContent = ord ? '同じ日の注文は1回と数えます。期間の途中で区分が変わった方（例：新規→リピーター）は、両方に数えます。「2回目に来てくれた」は、最近はじめて来た方が多いほど低く出ます。' : '';
+  const today = d.today;
+  $('#sCustTop').innerHTML = !c.top.length ? '<p class="cust-empty">まだ2回以上来たお客様はいません。<br>電話番号を入れた注文がたまると、ここに並びます。</p>' :
+    '<div class="tbl-wrap"><table class="st mini-t"><thead><tr><th>お客様</th><th>区分</th><th>来店</th><th>前回</th><th>累計</th></tr></thead><tbody>' +
+    c.top.map(x => {
+      const ago = dayDiff(x.last, today), away = ago >= 30;
+      return '<tr><td class="ct-name">' + (x.name ? esc(x.name) + '<small style="margin-left:2px">様</small>' : 'お名前なし') + '<small class="sub">電話 末尾' + esc(x.tail) + '</small></td>' +
+        '<td>' + custChip(x.tier, 0) + '</td><td class="strong">' + x.visits + '回</td>' +
+        '<td>' + esc(md(x.last)) + '<small class="sub' + (away ? ' away' : '') + '">' + (ago <= 0 ? '今日' : ago + '日前') + (x.next ? '・次の予約 ' + esc(md(x.next)) : '') + '</small></td>' +
+        '<td>' + yen(x.sales) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+function openCustSet() {
+  const c = S.sales && S.sales.customers; if (!c) return;
+  $('#csReg').value = c.regular; $('#csEx').value = (c.exclude || []).join('\n');
+  csEg(); $('#custSet').hidden = false;
+  setTimeout(() => $('#csReg').focus(), 30);
+}
+function csEg() {
+  const n = Math.floor(Number($('#csReg').value));
+  $('#csEg').textContent = n >= 2 && n <= 50 ? '1回目＝新規、' + (n > 3 ? '2〜' + (n - 1) + '回目＝リピーター、' : n === 3 ? '2回目＝リピーター、' : '') + n + '回目から＝常連' : '2〜50の数で入れてください';
+}
+async function saveCustSet() {
+  const btn = $('#csYes'); if (btn.disabled) return;
+  const n = Math.floor(Number($('#csReg').value));
+  if (!(n >= 2 && n <= 50)) { toast('常連にする回数は、2〜50の数で入れてください', null, true); $('#csReg').focus(); return; }
+  btn.disabled = true; btn.textContent = '保存中…';
+  try {
+    const d = await apiPost({ action: 'custcfg', key: S.key, regular: n, exclude: $('#csEx').value });
+    if (!d || !d.ok) {
+      if (d && (d.code === 'badkey' || d.code === 'nokey')) { $('#custSet').hidden = true; showStart(d.error); return; }
+      throw new Error(d && d.error === '不明なリクエストです' ? OLD_GAS : (d && d.error) || '保存できませんでした');
+    }
+    $('#custSet').hidden = true;
+    toast('区分の決め方を保存しました（' + d.regular + '回目から常連' + (d.exclude.length ? '・数えない番号 ' + d.exclude.length + '件' : '') + '）');
+    loadSales(); refresh();
+  } catch (err) {
+    toast((err && err.name !== 'TypeError' && err.name !== 'AbortError' && err.message) || '通信できませんでした。もう一度押してください', null, true);
+  } finally { btn.disabled = false; btn.textContent = '保存する'; }
 }
 function niceTicks(max) {
   if (!(max > 0)) return [0, 5000, 10000];
@@ -2771,6 +2899,7 @@ function openWalk() {
   W.lines = []; W.when = 'now'; W.chop = '必要'; W.pay = '現金'; W.busy = false; walkDirty();
   ['#wkName', '#wkPhone', '#wkCoupon', '#wkNote'].forEach(x => { $(x).value = ''; });
   $('#wkHanded').checked = false; $('#wkMore').open = false;
+  custSeq++; clearTimeout(custTimer); $('#wkCust').hidden = true; $('#wkCust').innerHTML = '';
   $('#wkForm').hidden = false; $('#wkDone').hidden = true;
   $('#wkDay').textContent = '今日 ' + md(S.today || jstNow().date) + ' の受け取り';
   $('#walk').hidden = false;
@@ -2780,6 +2909,27 @@ function openWalk() {
   loadWalkMenu();
 }
 function closeWalk() { $('#walk').hidden = true; }
+let custSeq = 0, custTimer = 0, custFound = '';
+function wkCustInput() {
+  clearTimeout(custTimer); custSeq++;
+  const ph = $('#wkPhone').value.replace(/[^\d]/g, ''), box = $('#wkCust');
+  if (!/^0\d{9,10}$/.test(ph)) { box.hidden = true; box.innerHTML = ''; return; }
+  custTimer = setTimeout(() => lookupCust(ph), 350);
+}
+async function lookupCust(ph) {
+  const my = ++custSeq, box = $('#wkCust');
+  box.hidden = false; box.className = 'wk-cust busy'; box.textContent = 'お客様を確認しています…';
+  let d = null;
+  try { d = await apiGet({ action: 'customer', key: S.key, phone: ph }); } catch (e) { d = null; }
+  if (my !== custSeq) return;
+  if (!d || !d.ok || !(d.tier || d.excluded)) { box.hidden = true; box.innerHTML = ''; return; }
+  box.className = 'wk-cust';
+  if (d.excluded) { box.innerHTML = '<span class="cx">数えない番号</span><span>お客様の数には入りません（スタッフの番号など）</span>'; return; }
+  custFound = d.name || '';
+  const who = d.name ? esc(d.name) + '様・' : '';
+  box.innerHTML = custChip(d.tier, d.n) + '<span>' + (d.tier === 'new' ? 'はじめてのお客様です' : who + '今日で' + d.n + '回目のご来店' + (d.prev ? '（前回 ' + esc(md(d.prev)) + '）' : '')) + '</span>' +
+    (d.name && !$('#wkName').value.trim() ? '<button type="button" class="btn line" id="wkUseName">お名前を入れる</button>' : '');
+}
 async function closeWalkAsk() {
   if (W.busy) return;
   if (W.lines.length && !(await confirmBox('入力をやめますか？', '入れた商品は消えます。', 'やめる'))) return;
@@ -3117,6 +3267,18 @@ const Demo = (function () {
   let orders = null, seq = 0;
   const RID = ['B04', 'B02', 'B01', 'B06', 'B05', 'B03', 'B07']; // 本番のメニューと同じID（写真が合うように）
   const demoRid = {}, regRecs = {};
+  const custCfg = { regular: 5, exclude: [] };
+  const HIST = [9, 1, 3, 0, 6, 2, 0, 1]; // デモのお客様が今日より前に来た回数（見本）
+  const phk = v => String(v || '').replace(/[^\d]/g, '');
+  function custOf(phone, date) {
+    const ph = phk(phone); if (!/^0\d{9,10}$/.test(ph) || custCfg.exclude.indexOf(ph) >= 0) return null;
+    const i = NAMES.findIndex((x, j) => phk('080-0000-' + (1000 + j)) === ph), today = jstNow().date;
+    const base = i >= 0 ? HIST[i] : 0, ds = {};
+    (orders || []).forEach(o => { if (phk(o.phone) === ph && isValid(o) && o.date < date) ds[o.date] = 1; });
+    const mine = Object.keys(ds).sort(), n = base + mine.length + 1;
+    const prev = mine.length ? mine[mine.length - 1] : base ? addDays(today, -(3 + (i < 0 ? 0 : i) * 2)) : '';
+    return { phone: ph, n: n, tier: n <= 1 ? 'new' : n >= custCfg.regular ? 'regular' : 'repeat', prev: prev };
+  }
   const ctl = { paused: false, cutToday: false, closedToday: false, items: null };
   const stockSet = {}; // { date: { id: { cap, setLeft, setAt } } }
   const demoDays = { open: {}, closed: {} };
@@ -3140,7 +3302,7 @@ const Demo = (function () {
     const total = ls.reduce((s, l) => s + l.unit * l.qty, 0);
     return Object.assign({
       id: date.slice(5).replace('-', '') + '-' + String(seq).padStart(3, '0'), created: Date.now() - createdAgoMin * 60000, date: date, time: time,
-      name: NAMES[seq % NAMES.length], phone: '080-0000-' + String(1000 + seq), itemsText: ls.map(l => l.name + (l.options.length ? '（' + l.options.join('・') + '）' : '') + ' ×' + l.qty).join(' / '),
+      name: NAMES[seq % NAMES.length], phone: '080-0000-' + String(1000 + seq % NAMES.length), itemsText: ls.map(l => l.name + (l.options.length ? '（' + l.options.join('・') + '）' : '') + ' ×' + l.qty).join(' / '),
       qty: ls.reduce((s, l) => s + l.qty, 0), total: total, payMethod: payState === PS.UNPAID ? '店頭払い' : 'オンライン決済', payState: payState, status: status,
       chopsticks: seq % 3 ? '必要' : '不要', note: '', source: ['qr', 'line', 'ig', 'google'][seq % 4], coupon: '', discount: 0, lines: ls
     }, extra || {});
@@ -3247,6 +3409,15 @@ const Demo = (function () {
     });
     const d = { ok: true, mode: range ? 'range' : 'month', month: ym, prevMonth: pym, from: list[0], to: list[list.length - 1], prevFrom: prevList[0], prevTo: prevList[prevList.length - 1], today: today,
       days: days, items: items, options: tq ? [{ name: 'ご飯大盛り', qty: Math.round(tq * .22) }] : [], sources: sources, prev: prev, costMissing: [], weekdays: weekdays, hours: hours, orderHours: orderHours };
+    // お客様（見本）
+    const ao = days.filter(x => x.date <= today), aOrd = ao.reduce((t, x) => t + x.orders, 0), aSal = ao.reduce((t, x) => t + x.sales, 0);
+    const R = custCfg.regular, TW = [['new', .36, 1], ['repeat', .3, .72], ['regular', R <= 3 ? .26 : .16, .5], ['none', .18, 1]];
+    const tiers = TW.map(([key, f, u]) => ({ key: key, orders: Math.round(aOrd * f), sales: Math.round(aSal * f / 10) * 10, customers: key === 'none' ? 0 : Math.max(0, Math.round(aOrd * f * u)) }));
+    const first = tiers[0].customers, top = NAMES.map((nm, i) => ({ nm: nm, i: i, v: HIST[i] + 1 })).filter(x => x.v >= 2).map(x => ({ name: x.nm, tail: String(1000 + x.i), visits: x.v, tier: x.v >= R ? 'regular' : 'repeat',
+      first: addDays(today, -(40 + x.i * 9)), last: orders.some(o => phk(o.phone) === phk('080-0000-' + (1000 + x.i)) && o.date <= today && isValid(o)) ? today : addDays(today, -(x.i * 4 + 1)), next: x.i === 0 ? addDays(today, 2) : '', sales: x.v * (1150 + x.i * 60) }))
+      .concat([{ name: '堀切 一郎', tail: '3388', visits: 3, tier: 3 >= R ? 'regular' : 'repeat', first: addDays(today, -80), last: addDays(today, -41), next: '', sales: 3740 }])
+      .sort((x, y) => y.visits - x.visits);
+    d.customers = { regular: R, exclude: custCfg.exclude.slice(), tiers: tiers, customers: tiers[0].customers + tiers[1].customers + tiers[2].customers, firstTimers: first, returned: Math.round(first * .38), repeaters: top.length, top: aOrd ? top : [] };
     return new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(d))), 250));
   }
 
@@ -3319,8 +3490,15 @@ const Demo = (function () {
     get(p) {
       if (!orders) init();
       if (p.action === 'register') return wait(regPayload(p.date || jstNow().date));
+      if (p.action === 'customer') {
+        const ph = phk(p.phone), t = jstNow().date;
+        if (custCfg.exclude.indexOf(ph) >= 0) return wait({ ok: true, excluded: true, regular: custCfg.regular });
+        const cu = custOf(ph, t), i = NAMES.findIndex((x, j) => phk('080-0000-' + (1000 + j)) === ph);
+        return wait({ ok: true, n: cu.n, tier: cu.tier, prev: cu.prev, regular: custCfg.regular, name: i >= 0 ? NAMES[i] : '', todayToo: (orders || []).some(o => phk(o.phone) === ph && o.date === t && isValid(o)), next: '' });
+      }
       const today = jstNow().date, date = p.date || today;
-      const d = { ok: true, now: Date.now(), today: today, date: date, days: {}, recent: [], orders: orders.filter(o => o.date === date).sort((a, b) => (a.time + a.id).localeCompare(b.time + b.id)), controls: controls(today), stock: stock(date, today), colors: demoColors() };
+      const d = { ok: true, now: Date.now(), today: today, date: date, days: {}, recent: [], orders: orders.filter(o => o.date === date).sort((a, b) => (a.time + a.id).localeCompare(b.time + b.id)), controls: controls(today), stock: stock(date, today), colors: demoColors(), custCfg: { regular: custCfg.regular } };
+      d.orders.forEach(o => { o.cust = custOf(o.phone, o.date); });
       orders.forEach(o => {
         if (o.created > Date.now() - 48 * 3600000) d.recent.push(o);
         if (o.date >= today && isValid(o)) d.days[o.date] = (d.days[o.date] || 0) + 1;
@@ -3329,6 +3507,14 @@ const Demo = (function () {
     },
     post(b) {
       if (b.action === 'menu') return menuPost(b);
+      if (b.action === 'custcfg') {
+        const n = Math.floor(Number(b.regular));
+        if (!(n >= 2 && n <= 50)) return Promise.resolve({ ok: false, error: '常連にする回数は、2〜50の数で入れてください' });
+        const raw = String(b.exclude || '').split(/[,、\s]+/).filter(Boolean), list = [];
+        for (const x of raw) { const v = phk(x); if (!/^0\d{9,10}$/.test(v)) return Promise.resolve({ ok: false, error: '電話番号として読めないものがあります：' + x }); if (list.indexOf(v) < 0) list.push(v); }
+        custCfg.regular = n; custCfg.exclude = list;
+        return wait({ ok: true, regular: n, exclude: list });
+      }
       if (b.action === 'register') {
         if (!orders) init();
         if (!String(b.staff || '').trim()) return Promise.resolve({ ok: false, error: '担当者を入れてください' });
@@ -3524,6 +3710,13 @@ function bind() {
   $('#wkPay').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { W.pay = b.dataset.p; walkDirty(); renderWalk(); } });
   $('#wkHanded').addEventListener('change', () => { walkDirty(); renderWalk(); });
   ['#wkName', '#wkPhone', '#wkCoupon', '#wkNote'].forEach(x => $(x).addEventListener('input', walkDirty));
+  $('#wkPhone').addEventListener('input', wkCustInput);
+  $('#wkCust').addEventListener('click', e => { const b = e.target.closest('#wkUseName'); if (!b) return; $('#wkName').value = custFound; walkDirty(); b.remove(); });
+  $('#custSetBtn').addEventListener('click', openCustSet);
+  $('#csReg').addEventListener('input', csEg);
+  $('#csNo').addEventListener('click', () => { $('#custSet').hidden = true; });
+  $('#custSet').addEventListener('click', e => { if (e.target.id === 'custSet') $('#custSet').hidden = true; });
+  $('#csYes').addEventListener('click', saveCustSet);
   $('#wkTime').addEventListener('change', walkDirty);
   $('#wkSave').onclick = walkSave;
   $('#wkCancel').onclick = closeWalkAsk;

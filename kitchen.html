@@ -693,6 +693,34 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
 .opt-line span{font-size:12px;font-weight:700;background:var(--orange-weak);color:#A3470A;border-radius:6px;padding:2px 8px}
 .sales-note{font-size:12px;color:var(--sub);line-height:1.7;margin-top:14px}
 
+/* ---------- 売上：期間・曜日別・時間帯別 ---------- */
+.per{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;margin-bottom:12px}
+.per-seg{flex:none}
+.per-seg button{flex:none;padding:0 16px}
+.per-custom{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.per-d{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--sub);font-weight:700}
+.per-d input{height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink);min-width:150px}
+.per-d input:focus{border-color:var(--ink);outline:0;box-shadow:0 0 0 3px var(--blue-weak)}
+.per-til{padding-bottom:11px;color:var(--sub);font-weight:700}
+.per-custom .btn{height:42px;padding:0 16px}
+@media (max-width:640px){.per-seg{width:100%}.per-seg button{flex:1;padding:0 4px;font-size:13px}.per-custom{width:100%}.per-d{flex:1 1 40%}.per-d input{min-width:0;width:100%}.per-til{display:none}.per-custom .btn{width:100%}}
+.sales-2col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.sales-2col>*{min-width:0}
+@media (max-width:960px){.sales-2col{grid-template-columns:minmax(0,1fr)}}
+.mchart{position:relative;height:190px;touch-action:pan-y;margin:4px 0 8px}
+.mchart svg{display:block;width:100%;height:100%}
+.mchart .hit{fill:transparent;cursor:pointer;outline:none}
+.mchart .bar{transition:opacity .15s}
+.mchart.hovering .bar{opacity:.45}
+.mchart.hovering .bar.on{opacity:1}
+.mchart-msg{height:100%;display:grid;place-items:center;font-size:13.5px;color:var(--sub);text-align:center;padding:0 12px;line-height:1.6}
+.hr-seg{margin-left:auto}
+.hr-seg button{flex:none;height:34px;padding:0 12px;font-size:13px}
+table.st.mini-t{min-width:480px}
+.st.mini-t tbody tr{cursor:default}
+.st.mini-t tbody tr:hover td{background:transparent}
+.st.mini-t tr.peak td{background:var(--orange-weak)}
+
 /* ---------- alert overlay ---------- */
 .alert{position:fixed;inset:0;z-index:78;background:var(--orange);color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(24px + var(--safe-t)) 20px calc(24px + var(--safe-b));overflow-y:auto;animation:alertIn .25s ease-out}
 @keyframes alertIn{from{opacity:0;transform:scale(1.03)}}
@@ -743,6 +771,9 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
 /* スマホ：上のタブを1行に（6つ） */
 @media (max-width:520px){.views{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.views::-webkit-scrollbar{display:none}.views button{padding:0 8px;font-size:13.5px;flex:none}.den-l small{display:none}}
 .reg-sum .rs-collect + .fl{margin-top:14px}
+/* 「今日へ」「今月へ」が出ても、上の帯が2段にならないように */
+.datenav:has(.today-btn:not([hidden])) .date-lbl{min-width:118px}
+@media (max-width:1160px) and (min-width:521px){.hd:has(.today-btn:not([hidden])) .hd-brand{display:none}.today-btn{padding:0 11px}}
 </style>
 </head>
 <body>
@@ -793,7 +824,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
       <button class="arrow" id="prevDay" aria-label="前の日"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
       <div class="date-lbl"><b id="dateMain">—</b><span id="dateSub"></span></div>
       <button class="arrow" id="nextDay" aria-label="次の日"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="today-btn" id="todayBtn" hidden>今日に戻る</button>
+      <button class="today-btn" id="todayBtn" hidden>今日へ</button>
     </div>
     <div class="hd-right">
       <button class="accept-btn" id="acceptBtn" type="button" hidden aria-label="受付・売り切れの設定"><i></i><span><small>受付・売り切れ</small><b id="acceptText">受付中</b></span></button>
@@ -860,14 +891,38 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
   </main>
 
   <main class="sales" id="salesView" hidden>
+    <div class="per" id="sPer">
+      <div class="seg2 per-seg" id="sPerSeg" role="group" aria-label="期間">
+        <button type="button" data-per="month">月ごと</button><button type="button" data-per="7">直近7日</button><button type="button" data-per="30">直近30日</button><button type="button" data-per="custom">期間を指定</button>
+      </div>
+      <div class="per-custom" id="sCustom" hidden>
+        <label class="per-d"><span>開始</span><input type="date" id="sFrom"></label>
+        <span class="per-til">〜</span>
+        <label class="per-d"><span>終了</span><input type="date" id="sTo"></label>
+        <button class="btn primary" id="sApply" type="button">この期間で見る</button>
+      </div>
+    </div>
     <div class="kpis" id="sKpis"></div>
     <div id="sCostWarn"></div>
     <div class="panel chart-panel">
       <div class="chart-hd">
-        <h2><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16v-7"/></svg>日別の売上<small style="margin-left:6px">税込・受取日ベース</small></h2>
+        <h2><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16v-7"/></svg><span id="sChartTitle">日別の売上</span><small style="margin-left:6px">税込・受取日ベース</small></h2>
         <div class="legend" id="sLegend"><span><i class="act"></i>実績</span><span id="legRes"><i class="res"></i>予約（明日以降の受け取り）</span></div>
       </div>
       <div class="chart" id="sChart"><div class="tip" id="sTip" hidden></div></div>
+    </div>
+    <div class="sales-2col">
+      <div class="panel">
+        <div class="chart-hd"><h2><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"/></svg>曜日別<small style="margin-left:6px">1日あたりの平均売上・今日まで</small></h2></div>
+        <div class="mchart" id="sDow"><div class="tip" hidden></div></div>
+        <div class="tbl-wrap"><table class="st mini-t" id="sDowT"></table></div>
+      </div>
+      <div class="panel">
+        <div class="chart-hd"><h2><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>時間帯別<small style="margin-left:6px">売上・今日まで</small></h2>
+          <div class="seg2 hr-seg" id="sHourMode" role="group" aria-label="時間の基準"><button type="button" data-hm="pick" class="on">受け取り時間</button><button type="button" data-hm="order">注文した時間</button></div></div>
+        <div class="mchart" id="sHour"><div class="tip" hidden></div></div>
+        <div class="tbl-wrap"><table class="st mini-t" id="sHourT"></table></div>
+      </div>
     </div>
     <div class="sales-grid">
       <div class="panel">
@@ -1215,7 +1270,7 @@ const S = {
   orders: [], recent: [], days: {}, filter: 'open',
   lastOk: 0, err: '', loading: false, timer: 0, gen: 0,
   unacked: [], fresh: {}, busy: {},
-  view: 'orders', month: '', sales: null, sgen: 0, stimer: 0,
+  view: 'orders', month: '', sales: null, sgen: 0, stimer: 0, sper: { mode: 'month' }, perEdit: false, hourMode: 'pick',
   controls: null, ctlBusy: 0,
   set: Object.assign({ sound: true, repeat: true }, store.get(K_SET, {}))
 };
@@ -1532,17 +1587,26 @@ function render() {
 }
 function renderHeader() {
   if (S.view === 'sales') {
+    const p = S.sper || { mode: 'month' };
+    if (p.mode !== 'month' && p.from) {
+      const len = dayDiff(p.from, p.to) + 1, yr = p.from.slice(0, 4) !== (S.today || '').slice(0, 4) || p.to.slice(0, 4) !== p.from.slice(0, 4);
+      $('#dateMain').textContent = mdS(p.from) + '〜' + mdS(p.to);
+      $('#dateSub').innerHTML = '<span class="rel">' + (p.mode === '7' ? '直近7日' : p.mode === '30' ? '直近30日' : len + '日間') + '</span>' + (yr ? ' ' + esc(p.from.slice(0, 4) + '年') : '');
+      $('#todayBtn').textContent = '今月へ'; $('#todayBtn').hidden = false;
+      $('#prevDay').setAttribute('aria-label', '前の期間'); $('#nextDay').setAttribute('aria-label', '次の期間');
+      return;
+    }
     const ym = S.month || (S.today || '').slice(0, 7);
     if (!ym) return;
     const cur = ym === (S.today || '').slice(0, 7);
     $('#dateMain').textContent = Number(ym.slice(0, 4)) + '年' + Number(ym.slice(5, 7)) + '月';
     $('#dateSub').innerHTML = cur ? '<span class="rel">今月</span>' : esc(ym < S.today ? '' : '予約のみ');
-    $('#todayBtn').textContent = '今月に戻る';
+    $('#todayBtn').textContent = '今月へ';
     $('#todayBtn').hidden = cur;
     $('#prevDay').setAttribute('aria-label', '前の月'); $('#nextDay').setAttribute('aria-label', '次の月');
     return;
   }
-  $('#todayBtn').textContent = '今日に戻る';
+  $('#todayBtn').textContent = '今日へ';
   $('#prevDay').setAttribute('aria-label', '前の日'); $('#nextDay').setAttribute('aria-label', '次の日');
   const ds = S.viewDate || S.today;
   if (!ds) return;
@@ -2302,7 +2366,8 @@ function setView(v) {
   if (v === 'sales') {
     if (!S.month) S.month = (S.today || jstNow().date).slice(0, 7);
     renderHeader();
-    if (S.sales && S.sales.month === S.month) renderSales();
+    renderPeriod();
+    if (S.sales) renderSales();
     loadSales();
   } else if (v === 'menu') { renderHeader(); renderMenu(); loadMenu(); }
   else if (v === 'promo') { renderHeader(); renderPromo(); loadPromo(); }
@@ -2323,13 +2388,15 @@ async function loadSales() {
   clearTimeout(S.stimer);
   $('#salesView').classList.add('loading');
   try {
-    const d = await apiGet({ action: 'sales', key: S.key, month: S.month });
+    const req = salesParams();
+    const d = await apiGet(Object.assign({ action: 'sales', key: S.key }, req));
     if (gen !== S.sgen) return;
     if (!d || !d.ok) {
       if (d && (d.code === 'badkey' || d.code === 'nokey' || d.code === 'oldgas')) { showStart(d.error); return; }
       throw new Error((d && d.error) || '読み込めませんでした');
     }
-    S.sales = d; S.month = d.month;
+    if (req.from && d.mode !== 'range') { toast(OLD_GAS, null, true); S.sper = { mode: 'month' }; S.perEdit = false; renderPeriod(); }
+    S.sales = d; if (d.month) S.month = d.month;
     if (d.today) S.today = d.today;
     renderHeader(); renderSales();
   } catch (err) {
@@ -2341,10 +2408,147 @@ async function loadSales() {
     }
   }
 }
+/* ===== 売上：期間（月ごと・直近7日・直近30日・期間を指定） ===== */
+const dIdx = ds => new Date(ds + 'T00:00:00Z').getUTCDay();
+const dayDiff = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+const mdS = ds => Number(ds.slice(5, 7)) + '/' + Number(ds.slice(8, 10));
+function salesParams() {
+  const p = S.sper || { mode: 'month' };
+  return p.mode === 'month' ? { month: S.month } : { from: p.from, to: p.to };
+}
+function setPeriod(mode) {
+  const t = S.today || jstNow().date;
+  if (mode === 'month') { S.sper = { mode: 'month' }; S.perEdit = false; if (!S.month) S.month = t.slice(0, 7); }
+  else if (mode === '7' || mode === '30') { S.sper = { mode: mode, from: addDays(t, -(Number(mode) - 1)), to: t }; S.perEdit = false; }
+  else {
+    // 期間を指定：今見ている期間を入れておく
+    const d = S.sales;
+    $('#sFrom').value = (S.sper && S.sper.from) || (d && d.from) || t.slice(0, 8) + '01';
+    $('#sTo').value = (S.sper && S.sper.to) || (d && d.to) || t;
+    S.perEdit = true; renderPeriod(); $('#sFrom').focus(); return;
+  }
+  renderPeriod(); renderHeader(); loadSales();
+}
+function applyCustom() {
+  const f = $('#sFrom').value, t = $('#sTo').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || !/^\d{4}-\d{2}-\d{2}$/.test(t)) { toast('開始と終了の日付を入れてください', null, true); return; }
+  if (f > t) { toast('開始は終了より前の日にしてください', null, true); return; }
+  if (dayDiff(f, t) + 1 > 366) { toast('期間は366日までです', null, true); return; }
+  S.sper = { mode: 'custom', from: f, to: t }; S.perEdit = false;
+  renderPeriod(); renderHeader(); loadSales();
+}
+function shiftPeriod(n) {
+  const p = S.sper || { mode: 'month' };
+  if (p.mode === 'month') { shiftMonth(n); return; }
+  const len = dayDiff(p.from, p.to) + 1;
+  S.sper = { mode: 'custom', from: addDays(p.from, n * len), to: addDays(p.to, n * len) };
+  renderPeriod(); renderHeader(); loadSales();
+}
+function renderPeriod() {
+  const mode = S.perEdit ? 'custom' : (S.sper || {}).mode || 'month';
+  document.querySelectorAll('#sPerSeg [data-per]').forEach(b => { b.classList.toggle('on', b.dataset.per === mode); b.setAttribute('aria-pressed', b.dataset.per === mode); });
+  $('#sCustom').hidden = !(S.perEdit || mode === 'custom');
+  if (!S.perEdit && S.sper && S.sper.mode === 'custom') { $('#sFrom').value = S.sper.from; $('#sTo').value = S.sper.to; }
+}
+
+/* ===== 曜日別・時間帯別（小さな棒グラフ） ===== */
+function drawMini(id, bars, msg) {
+  const box = $('#' + id); if (!box || $('#salesView').hidden) return;
+  const tip = box.querySelector('.tip');
+  if (msg) { box.innerHTML = '<div class="mchart-msg">' + esc(msg) + '</div>'; box.appendChild(tip); tip.hidden = true; box._bars = null; return; }
+  const W = box.clientWidth || 400, Hh = box.clientHeight || 190, narrow = W < 420;
+  const m = { l: narrow ? 40 : 58, r: 6, t: 22, b: 26 }, iw = W - m.l - m.r, ih = Hh - m.t - m.b;
+  const n = bars.length || 1, slot = iw / n, bw = Math.max(4, Math.min(34, slot * .62));
+  const max = Math.max(0, ...bars.map(b => b.v)), ticks = niceTicks(max), top = ticks[ticks.length - 1] || 1;
+  const y0 = m.t + ih, Y = v => y0 - v / top * ih;
+  const axis = v => (narrow || v >= 100000) && v >= 10000 ? (v / 10000) + '万' : '¥' + v.toLocaleString('ja-JP');
+  let g = '';
+  ticks.forEach(t => {
+    const yy = Math.round(Y(t)) + .5;
+    g += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + (t === 0 ? '#D8D2C8' : C_GRID) + '" stroke-width="1"/>';
+    g += '<text x="' + (m.l - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="' + C_SUB + '" class="num">' + axis(t) + '</text>';
+  });
+  const every = slot >= 24 ? 1 : slot >= 12 ? 2 : 3;
+  let maxI = -1; bars.forEach((b, i) => { if (max > 0 && b.v === max && maxI < 0) maxI = i; });
+  bars.forEach((b, i) => {
+    const cx = m.l + slot * i + slot / 2;
+    if (b.v > 0) g += '<path class="bar" data-i="' + i + '" d="' + barPath(cx - bw / 2, y0, bw, Math.max(2, b.v / top * ih)) + '" fill="' + C_ACT + '"/>';
+    if (i % every === 0) g += '<text x="' + cx + '" y="' + (y0 + 18) + '" text-anchor="middle" font-size="11.5" font-weight="' + (b.v === max && max > 0 ? 800 : 500) + '" fill="' + (b.col || (b.v ? C_INK : C_SUB)) + '">' + esc(b.lab) + '</text>';
+  });
+  if (maxI >= 0) {
+    const cx = m.l + slot * maxI + slot / 2, tx = Math.min(W - m.r - 30, Math.max(m.l + 30, cx));
+    g += '<text x="' + tx + '" y="' + (Y(max) - 7) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + C_INK + '" class="num">' + yen(max) + '</text>';
+  }
+  bars.forEach((b, i) => { g += '<rect class="hit" data-i="' + i + '" x="' + (m.l + slot * i) + '" y="' + m.t + '" width="' + slot + '" height="' + (ih + m.b) + '" tabindex="0" role="img" aria-label="' + esc(b.head + ' ' + yen(b.v) + '。' + b.sub) + '"/>'; });
+  box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none" role="group">' + g + '</svg>';
+  box.appendChild(tip); tip.hidden = true;
+  box._bars = bars; box._geo = { m: m, slot: slot, Y: Y, W: W };
+}
+function showMiniTip(box, i) {
+  const b = box._bars && box._bars[i], geo = box._geo; if (!b) return;
+  const tip = box.querySelector('.tip');
+  tip.textContent = '';
+  const head = document.createElement('span'); head.textContent = b.head;
+  const val = document.createElement('b'); val.textContent = yen(b.v) + (b.unit || '');
+  const sub = document.createElement('span'); sub.textContent = b.sub;
+  tip.append(head, val, sub); tip.hidden = false;
+  const cx = geo.m.l + geo.slot * i + geo.slot / 2, half = tip.offsetWidth / 2 + 4;
+  tip.style.left = Math.min(geo.W - half, Math.max(half, cx)) + 'px';
+  tip.style.top = Math.max(tip.offsetHeight + 10, geo.Y(b.v)) + 'px';
+  box.classList.add('hovering');
+  box.querySelectorAll('.bar').forEach(x => x.classList.toggle('on', x.dataset.i === String(i)));
+}
+function hideMiniTip(box) { const t = box.querySelector('.tip'); if (t) t.hidden = true; box.classList.remove('hovering'); }
+const DOW_ORDER = [1, 2, 3, 4, 5, 6, 0], DOW_JA = ['日', '月', '火', '水', '木', '金', '土'];
+function renderBreakdowns(d) {
+  if (!Array.isArray(d.weekdays)) {
+    drawMini('sDow', [], OLD_GAS); drawMini('sHour', [], OLD_GAS);
+    $('#sDowT').innerHTML = ''; $('#sHourT').innerHTML = ''; return;
+  }
+  const none = d.from > d.today ? 'この期間はまだ始まっていません（予約は日別のグラフに出ます）' : 'この期間の注文はまだありません';
+  // 曜日別：1日あたりの平均（営業日で割る）
+  const wk = DOW_ORDER.map(w => d.weekdays[w]);
+  const any = wk.some(x => x.orders > 0);
+  drawMini('sDow', wk.map(x => ({ lab: DOW_JA[x.key], col: x.key === 0 ? '#C0392B' : x.key === 6 ? '#2D6FD1' : '', v: x.days ? Math.round(x.sales / x.days) : 0, unit: '／日',
+    head: DOW_JA[x.key] + '曜日', sub: x.days ? '営業日 ' + x.days + '日・合計 ' + yen(x.sales) + '・注文 ' + x.orders + '件' : '営業日なし' })), any ? '' : none);
+  const bestW = Math.max(0, ...wk.map(x => x.days ? x.sales / x.days : 0));
+  $('#sDowT').innerHTML = !any ? '' : '<thead><tr><th>曜日</th><th>営業日</th><th>売上</th><th>1日平均</th><th>注文/日</th><th>客単価</th></tr></thead><tbody>' +
+    wk.map(x => {
+      const z = !x.days && !x.orders, avg = x.days ? x.sales / x.days : 0;
+      return '<tr class="' + (z ? 'zero' : avg === bestW && bestW > 0 ? 'peak' : '') + '"><td><span class="' + (x.key === 0 ? 'sun' : x.key === 6 ? 'sat' : '') + '">' + DOW_JA[x.key] + '</span></td>' +
+        '<td>' + (x.days ? x.days + '日' : '—') + '</td><td>' + (z ? '—' : yen(x.sales)) + '</td><td class="strong">' + (x.days ? yen(Math.round(avg)) : '—') + '</td>' +
+        '<td>' + (x.days ? Math.round(x.orders / x.days * 10) / 10 + '件' : '—') + '</td><td>' + (x.orders ? yen(Math.round(x.sales / x.orders)) : '—') + '</td></tr>';
+    }).join('') + '</tbody>';
+  // 時間帯別：注文がある時間帯の最初から最後まで
+  const order = S.hourMode === 'order', src = order ? d.orderHours : d.hours;
+  const has = src.filter(x => x.orders > 0);
+  document.querySelectorAll('#sHourMode [data-hm]').forEach(b => { b.classList.toggle('on', b.dataset.hm === (order ? 'order' : 'pick')); b.setAttribute('aria-pressed', b.dataset.hm === (order ? 'order' : 'pick')); });
+  if (!has.length) { drawMini('sHour', [], none); $('#sHourT').innerHTML = ''; return; }
+  const h0 = has[0].key, h1 = has[has.length - 1].key, list = src.slice(h0, h1 + 1), tot = list.reduce((t, x) => t + x.sales, 0), best = Math.max(...list.map(x => x.sales));
+  drawMini('sHour', list.map(x => ({ lab: x.key + '時', v: x.sales, head: x.key + ':00〜' + x.key + ':59' + (order ? 'に注文' : 'に受け取り'),
+    sub: '注文 ' + x.orders + '件・お弁当 ' + x.qty + '個・全体の ' + (tot ? Math.round(x.sales / tot * 100) : 0) + '%' })), '');
+  $('#sHourT').innerHTML = '<thead><tr><th>' + (order ? '注文した時間' : '受け取り時間') + '</th><th>注文</th><th>個数</th><th>売上</th><th>割合</th></tr></thead><tbody>' +
+    list.map(x => '<tr class="' + (!x.orders ? 'zero' : x.sales === best ? 'peak' : '') + '"><td>' + x.key + ':00〜</td><td>' + (x.orders || '—') + '</td><td>' + (x.qty || '—') + '</td><td class="strong">' + (x.orders ? yen(x.sales) : '—') + '</td><td>' + (tot && x.orders ? Math.round(x.sales / tot * 100) + '%' : '—') + '</td></tr>').join('') + '</tbody>';
+}
+// 日別グラフ：62日までは1日ずつ、それより長い期間は週ごと（月曜はじまり）
+function chartBars(d) {
+  const T = d.today;
+  if (d.days.length <= 62) return { unit: 'day', bars: d.days.map(x => Object.assign({}, x, { from: x.date, to: x.date, isT: x.date === T, fut: x.date > T })) };
+  const map = {}, bars = [];
+  d.days.forEach(x => {
+    const k = addDays(x.date, -((dIdx(x.date) + 6) % 7));
+    let b = map[k];
+    if (!b) { b = map[k] = { date: x.date, from: x.date, to: x.date, orders: 0, qty: 0, sales: 0, cancels: 0, cost: 0 }; bars.push(b); }
+    b.to = x.date; b.orders += x.orders; b.qty += x.qty; b.sales += x.sales; b.cancels += x.cancels; b.cost += x.cost || 0;
+  });
+  bars.forEach(b => { b.isT = b.from <= T && T <= b.to; b.fut = b.from > T; });
+  return { unit: 'week', bars: bars };
+}
 const taxEx = v => Math.floor(v / 1.08);
 function renderSales() {
   const d = S.sales; if (!d) return;
-  const today = d.today, cur = d.month === today.slice(0, 7);
+  const today = d.today, isMonth = d.mode !== 'range', cur = isMonth ? d.month === today.slice(0, 7) : d.from <= today && today <= d.to;
+  const partial = isMonth ? cur : d.from <= today && d.to > today, len = d.days.length;
   const act = d.days.filter(x => x.date <= today), res = d.days.filter(x => x.date > today);
   const sum = (arr, k) => arr.reduce((t, x) => t + x[k], 0);
   const aS = sum(act, 'sales'), aO = sum(act, 'orders'), aQ = sum(act, 'qty'), rS = sum(res, 'sales'), rO = sum(res, 'orders');
@@ -2353,29 +2557,30 @@ function renderSales() {
   $('#sCostWarn').innerHTML = miss.length ? '<div class="mv-warn">原価が未登録の商品があります（' + esc(miss.slice(0, 3).join('、')) + (miss.length > 3 ? ' ほか' + (miss.length - 3) + '件' : '') + '）。登録すると粗利が正しく出ます<button type="button" id="goMenu">メニューで登録</button></div>' : '';
   if (miss.length) $('#goMenu').onclick = () => setView('menu');
   const open = act.filter(x => x.orders > 0).length;
-  const base = cur ? d.prev.toDateSales : d.prev.sales;
+  const base = partial ? d.prev.toDateSales : d.prev.sales;
   // 前月とくらべて（今月は「前月の同じ日まで」と比較）
-  let dVal = '—', dSub = '<span class="kpi-sub">前月の売上がありません</span>';
+  let dVal = '—', dSub = '<span class="kpi-sub">' + (isMonth ? '前月' : '前の期間') + 'の売上がありません</span>';
   if (base > 0) {
     const pct = Math.round((aS - base) / base * 100);
     dVal = pct > 0 ? '<span class="delta up" style="font-size:24px;margin:0">▲ ' + pct + '%</span>' :
       pct < 0 ? '<span class="delta down" style="font-size:24px;margin:0">▼ ' + Math.abs(pct) + '%</span>' : '<span class="delta flat" style="font-size:24px;margin:0">± 0%</span>';
-    dSub = '<span class="kpi-sub">' + (cur ? '前月の同じ日まで ' : '前月 ') + yen(base) + '</span>';
+    dSub = '<span class="kpi-sub">' + (isMonth ? (cur ? '前月の同じ日まで ' : '前月 ') : '前の' + len + '日間' + (partial ? '（同じ日数まで）' : '') + ' ') + yen(base) + '</span>';
   }
   const k = (label, val, sub, hl) => '<div class="kpi' + (hl ? ' hl' : '') + '"><small>' + label + '</small><b>' + val + '</b>' + (sub || '') + '</div>';
   const sub = t => '<span class="kpi-sub">' + t + '</span>';
   $('#sKpis').innerHTML = act.length ?
-    k(cur ? '今月の売上（今日まで）' : '売上', yen(aS), sub('税抜 ' + yen(taxEx(aS))), true) +
-    k(cur ? '粗利（今日まで）' : '粗利', yen(aGP), sub('原価 ' + yen(aC) + '・原価率 ' + (aEx > 0 ? Math.round(aC / aEx * 1000) / 10 : 0) + '%')) +
-    k('前月とくらべて', dVal, dSub) +
+    k(isMonth ? (cur ? '今月の売上（今日まで）' : '売上') : (partial ? '売上（今日まで）' : '売上'), yen(aS), sub('税抜 ' + yen(taxEx(aS))), true) +
+    k(partial ? '粗利（今日まで）' : '粗利', yen(aGP), sub('原価 ' + yen(aC) + '・原価率 ' + (aEx > 0 ? Math.round(aC / aEx * 1000) / 10 : 0) + '%')) +
+    k(isMonth ? '前月とくらべて' : '前の期間とくらべて', dVal, dSub) +
     k('注文数', aO + '<em>件</em>', sub('お弁当 ' + aQ + '個')) +
     k('客単価', yen(aO ? Math.round(aS / aO) : 0), sub('1日平均 ' + yen(open ? Math.round(aS / open) : 0) + '（' + open + '日分）')) +
     (res.length ? k('予約（明日以降の受け取り）', yen(rS), sub(rO + '件')) : k('キャンセル', sum(d.days, 'cancels') + '<em>件</em>', ''))
-    : k('予約（この月の受け取り）', yen(rS), sub(rO + '件・税抜 ' + yen(taxEx(rS))), true) + k('お弁当', sum(res, 'qty') + '<em>個</em>', '') + k('客単価', yen(rO ? Math.round(rS / rO) : 0), '');
-  $('#legRes').hidden = !res.some(x => x.sales > 0);
+    : k(isMonth ? '予約（この月の受け取り）' : '予約（この期間の受け取り）', yen(rS), sub(rO + '件・税抜 ' + yen(taxEx(rS))), true) + k('お弁当', sum(res, 'qty') + '<em>個</em>', '') + k('客単価', yen(rO ? Math.round(rS / rO) : 0), '');
   renderChart();
   renderSalesTable(d, act, res);
   renderRank(d);
+  renderBreakdowns(d);
+  renderPeriod();
 }
 function niceTicks(max) {
   if (!(max > 0)) return [0, 5000, 10000];
@@ -2391,11 +2596,13 @@ function barPath(x, y0, w, h) {
 }
 function renderChart() {
   const d = S.sales, box = $('#sChart'); if (!d || $('#salesView').hidden) return;
+  const cb = chartBars(d), bars = cb.bars, week = cb.unit === 'week', ranged = d.mode === 'range';
+  $('#sChartTitle').textContent = week ? '週ごとの売上' : '日別の売上';
   const W = box.clientWidth || 600, Hh = box.clientHeight || 250;
   const narrow = W < 560;
   const m = { l: narrow ? 46 : 64, r: 6, t: 26, b: 30 }, iw = W - m.l - m.r, ih = Hh - m.t - m.b;
-  const n = d.days.length, slot = iw / n, bw = Math.max(3, Math.min(24, slot - Math.max(2, slot * .32)));
-  const max = Math.max(0, ...d.days.map(x => x.sales)), ticks = niceTicks(max), top = ticks[ticks.length - 1] || 1;
+  const n = bars.length, slot = iw / n, bw = Math.max(3, Math.min(24, slot - Math.max(2, slot * .32)));
+  const max = Math.max(0, ...bars.map(x => x.sales)), ticks = niceTicks(max), top = ticks[ticks.length - 1] || 1;
   const y0 = m.t + ih, Y = v => y0 - v / top * ih;
   const axis = v => narrow && v >= 10000 ? (v / 10000) + '万' : '¥' + v.toLocaleString('ja-JP');
   let g = '<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="' + C_RES + '"/><line x1="0" y1="0" x2="0" y2="5" stroke="' + C_ACT + '" stroke-opacity=".38" stroke-width="2"/></pattern></defs>';
@@ -2404,41 +2611,43 @@ function renderChart() {
     g += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + (t === 0 ? '#D8D2C8' : C_GRID) + '" stroke-width="1"/>';
     g += '<text x="' + (m.l - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="' + C_SUB + '" class="num">' + axis(t) + '</text>';
   });
-  const every = slot >= 22 ? 1 : slot >= 13 ? 2 : 5;
-  const tDay = d.today.slice(0, 7) === d.month ? Number(d.today.slice(8, 10)) : -99;
-  let maxI = -1; d.days.forEach((x, i) => { if (max > 0 && x.sales === max && maxI < 0) maxI = i; });
-  d.days.forEach((x, i) => {
-    const cx = m.l + slot * i + slot / 2, day = Number(x.date.slice(8, 10)), isT = x.date === d.today, fut = x.date > d.today;
+  const lw = week || ranged ? 30 : 22, every = slot >= lw ? 1 : slot >= lw / 2 ? 2 : slot >= lw / 5 ? 5 : 7;
+  const tI = bars.findIndex(x => x.isT);
+  let maxI = -1; bars.forEach((x, i) => { if (max > 0 && x.sales === max && maxI < 0) maxI = i; });
+  bars.forEach((x, i) => {
+    const cx = m.l + slot * i + slot / 2, day = Number(x.from.slice(8, 10));
     if (x.sales > 0) {
       const h = Math.max(2, x.sales / top * ih);
-      g += '<path class="bar" data-i="' + i + '" d="' + barPath(cx - bw / 2, y0, bw, h) + '" fill="' + (fut ? 'url(#hatch)' : C_ACT) + '"/>';
+      g += '<path class="bar" data-i="' + i + '" d="' + barPath(cx - bw / 2, y0, bw, h) + '" fill="' + (x.fut ? 'url(#hatch)' : C_ACT) + '"/>';
     }
-    const near = every > 1 && !isT && Math.abs(day - tDay) < (every === 2 ? 2 : 3);
-    if (isT || (!near && (day === 1 || (day % every === 0 && (every === 1 || day <= n - 2)) || day === n)))
-      g += '<text x="' + cx + '" y="' + (y0 + 18) + '" text-anchor="middle" font-size="11" font-weight="' + (isT ? 800 : 400) + '" fill="' + (isT ? C_INK : C_SUB) + '" class="num">' + day + '</text>';
-    if (isT) g += '<circle cx="' + cx + '" cy="' + (y0 + 25) + '" r="2.5" fill="' + C_INK + '"/>';
+    const lab = week ? mdS(x.from) : ranged && (i === 0 || day === 1) ? mdS(x.from) : String(day);
+    const near = every > 1 && tI >= 0 && !x.isT && Math.abs(i - tI) < every;
+    if (x.isT || (!near && i % every === 0))
+      g += '<text x="' + cx + '" y="' + (y0 + 18) + '" text-anchor="middle" font-size="11" font-weight="' + (x.isT ? 800 : 400) + '" fill="' + (x.isT ? C_INK : C_SUB) + '" class="num">' + lab + '</text>';
+    if (x.isT) g += '<circle cx="' + cx + '" cy="' + (y0 + 25) + '" r="2.5" fill="' + C_INK + '"/>';
   });
   if (maxI >= 0) {
     const cx = m.l + slot * maxI + slot / 2, tx = Math.min(W - m.r - 30, Math.max(m.l + 30, cx));
     g += '<text x="' + tx + '" y="' + (Y(max) - 7) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + C_INK + '" class="num">' + yen(max) + '</text>';
   }
-  d.days.forEach((x, i) => {
-    g += '<rect class="hit" data-i="' + i + '" x="' + (m.l + slot * i) + '" y="' + m.t + '" width="' + slot + '" height="' + (ih + m.b) + '" tabindex="0" role="img" aria-label="' + esc(md(x.date) + ' ' + yen(x.sales) + ' ' + x.orders + '件') + '"/>';
+  bars.forEach((x, i) => {
+    g += '<rect class="hit" data-i="' + i + '" x="' + (m.l + slot * i) + '" y="' + m.t + '" width="' + slot + '" height="' + (ih + m.b) + '" tabindex="0" role="img" aria-label="' + esc((week ? mdS(x.from) + '〜' + mdS(x.to) : md(x.date)) + ' ' + yen(x.sales) + ' ' + x.orders + '件') + '"/>';
   });
+  $('#legRes').hidden = !bars.some(x => x.fut && x.sales > 0);
   const tip = $('#sTip');
   box.innerHTML = '';
-  box.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none" role="group" aria-label="日別の売上グラフ">' + g + '</svg>');
+  box.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none" role="group" aria-label="' + (week ? '週ごと' : '日別') + 'の売上グラフ">' + g + '</svg>');
   box.appendChild(tip);
   tip.hidden = true;
-  box._geo = { m: m, slot: slot, Y: Y, W: W };
+  box._geo = { m: m, slot: slot, Y: Y, W: W }; box._bars = bars; box._week = week;
 }
 function showTip(i) {
-  const d = S.sales, box = $('#sChart'), geo = box._geo; if (!d || !geo) return;
-  const x = d.days[i]; if (!x) return;
+  const d = S.sales, box = $('#sChart'), geo = box._geo; if (!d || !geo || !box._bars) return;
+  const x = box._bars[i]; if (!x) return;
   const tip = $('#sTip');
   tip.textContent = '';
   const head = document.createElement('span');
-  head.textContent = md(x.date) + (x.date === d.today ? ' 今日' : x.date > d.today ? ' 予約' : '');
+  head.textContent = box._week ? mdS(x.from) + '〜' + mdS(x.to) + (x.isT ? ' 今週' : x.fut ? ' 予約' : '') : md(x.date) + (x.isT ? ' 今日' : x.fut ? ' 予約' : '');
   const val = document.createElement('b'); val.textContent = yen(x.sales);
   const sub = document.createElement('span');
   sub.textContent = x.orders + '件・' + x.qty + '個' + (x.cancels ? '・キャンセル' + x.cancels + '件' : '') + (x.orders ? '・粗利 ' + yen(taxEx(x.sales) - (x.cost || 0)) : '');
@@ -2467,7 +2676,7 @@ function renderSalesTable(d, act, res) {
       '<td>' + cell(yen(x.orders ? Math.round(x.sales / x.orders) : 0), !x.orders) + '</td>' +
       '<td>' + cell(yen(x.store), !x.orders) + '</td><td>' + cell(yen(x.card), !x.orders) + '</td>' +
       '<td>' + cell(x.discount ? '−' + yen(x.discount) : '0', !x.orders) + '</td><td>' + (x.cancels || (z ? '—' : 0)) + '</td></tr>';
-  }).join('') || '<tr class="zero"><td colspan="12">この月の注文・予約はまだありません</td></tr>';
+  }).join('') || '<tr class="zero"><td colspan="12">' + (d.mode === 'range' ? 'この期間' : 'この月') + 'の注文・予約はまだありません</td></tr>';
   const tot = (label, arr) => {
     const t = k => arr.reduce((s, x) => s + x[k], 0), o = t('orders');
     const tc = arr.reduce((s, x) => s + (x.cost || 0), 0);
@@ -2480,13 +2689,13 @@ function renderRank(d) {
   const top = d.items.length ? d.items[0].qty : 0;
   $('#sItems').innerHTML = d.items.length ? d.items.map((it, i) =>
     '<li><span class="no num">' + (i + 1) + '</span><span class="nm">' + esc(it.name) + '</span><span class="v">' + it.qty + '個<small>' + yen(it.amount) + (it.cost ? '・粗利 ' + yen(taxEx(it.amount) - it.cost) : '') + '</small></span><span class="meter"><i style="width:' + (top ? Math.max(2, it.qty / top * 100) : 0) + '%"></i></span></li>').join('') :
-    '<li class="prod-empty">この月の注文はまだありません</li>';
+    '<li class="prod-empty">' + (d.mode === 'range' ? 'この期間' : 'この月') + 'の注文はまだありません</li>';
   const totalQty = d.items.reduce((t, x) => t + x.qty, 0);
   $('#sOpts').innerHTML = d.options.map(o => '<span>' + esc(o.name) + ' ' + o.qty + '個' + (totalQty ? '（' + Math.round(o.qty / totalQty * 100) + '%）' : '') + '</span>').join('');
   const so = d.sources.reduce((t, x) => t + x.orders, 0);
   $('#sSrc').innerHTML = d.sources.length ? d.sources.map(x =>
     '<li><span class="no"></span><span class="nm">' + esc(srcLabel(x.key)) + '</span><span class="v">' + x.orders + '件<small>' + (so ? Math.round(x.orders / so * 100) : 0) + '%・' + yen(x.sales) + '</small></span><span class="meter"><i style="width:' + (so ? Math.max(2, x.orders / so * 100) : 0) + '%"></i></span></li>').join('') :
-    '<li class="prod-empty">この月の注文はまだありません</li>';
+    '<li class="prod-empty">' + (d.mode === 'range' ? 'この期間' : 'この月') + 'の注文はまだありません</li>';
 }
 
 /* ===== 受け渡し・キャンセル ===== */
@@ -2991,7 +3200,8 @@ const Demo = (function () {
   }
   function sales(p) {
     if (!orders) init();
-    const today = jstNow().date, ym = /^\d{4}-\d{2}$/.test(p.month || '') ? p.month : today.slice(0, 7);
+    const today = jstNow().date, isD = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+    const range = isD(p.from) && isD(p.to) && p.from <= p.to;
     const real = {};
     orders.forEach(o => {
       const x = real[o.date] || (real[o.date] = { date: o.date, orders: 0, qty: 0, sales: 0, store: 0, card: 0, discount: 0, coupons: 0, cancels: 0, cost: 0 });
@@ -3000,17 +3210,43 @@ const Demo = (function () {
       x.orders++; x.qty += o.qty; x.sales += o.total; if (o.payState === PS.PAID) x.card += o.total; else x.store += o.total; x.discount += o.discount || 0; x.cost += Math.round(o.total / 1.08 * .36);
     });
     const dayOf = ds => real[ds] || (ds < today ? fakeDay(ds) : { date: ds, orders: 0, qty: 0, sales: 0, store: 0, card: 0, discount: 0, coupons: 0, cancels: 0, cost: 0 });
-    const days = monthDays(ym).map(dayOf);
-    const a = ym.split('-').map(Number), pd = new Date(Date.UTC(a[0], a[1] - 2, 1));
-    const pym = pd.getUTCFullYear() + '-' + String(pd.getUTCMonth() + 1).padStart(2, '0');
-    const cut = ym === today.slice(0, 7) ? Number(today.slice(8, 10)) : 31;
+    let ym = '', pym = '', list = [], prevList = [], cut = 31, cutLen = 0;
+    if (range) {
+      const to = dayDiff(p.from, p.to) + 1 > 366 ? addDays(p.from, 365) : p.to;
+      for (let ds = p.from; ds <= to; ds = addDays(ds, 1)) list.push(ds);
+      for (let i = list.length; i >= 1; i--) prevList.push(addDays(p.from, -i));
+      cutLen = today < p.from ? 0 : dayDiff(p.from, today < to ? today : to) + 1;
+    } else {
+      ym = /^\d{4}-\d{2}$/.test(p.month || '') ? p.month : today.slice(0, 7);
+      list = monthDays(ym);
+      const a = ym.split('-').map(Number), pd = new Date(Date.UTC(a[0], a[1] - 2, 1));
+      pym = pd.getUTCFullYear() + '-' + String(pd.getUTCMonth() + 1).padStart(2, '0');
+      prevList = monthDays(pym);
+      cut = ym === today.slice(0, 7) ? Number(today.slice(8, 10)) : 31;
+    }
+    const days = list.map(dayOf);
     const prev = { orders: 0, sales: 0, toDateOrders: 0, toDateSales: 0, cutDay: cut };
-    monthDays(pym).forEach(ds => { if (ds >= today) return; const x = dayOf(ds); prev.orders += x.orders; prev.sales += x.sales; if (Number(ds.slice(8)) <= cut) { prev.toDateOrders += x.orders; prev.toDateSales += x.sales; } });
+    prevList.forEach((ds, i) => { if (ds >= today) return; const x = dayOf(ds); prev.orders += x.orders; prev.sales += x.sales; if (range ? i < cutLen : Number(ds.slice(8)) <= cut) { prev.toDateOrders += x.orders; prev.toDateSales += x.sales; } });
     const tq = days.reduce((t, x) => t + x.qty, 0), w = [.27, .19, .14, .13, .11, .09, .07];
     const items = MENU.map((mm, i) => ({ name: mm[0], qty: Math.round(tq * w[i]), amount: Math.round(tq * w[i]) * mm[1], cost: Math.round(Math.round(tq * w[i]) * mm[1] / 1.08 * .36) })).filter(x => x.qty > 0).sort((x, y) => y.qty - x.qty);
     const to = days.reduce((t, x) => t + x.orders, 0), ts = days.reduce((t, x) => t + x.sales, 0), sw = [['qr', .46], ['line', .31], ['google', .12], ['ig', .07], ['web', .04]];
     const sources = to ? sw.map(([k, f]) => ({ key: k, orders: Math.round(to * f), sales: Math.round(ts * f / 10) * 10 })) : [];
-    const d = { ok: true, month: ym, today: today, prevMonth: pym, days: days, items: items, options: tq ? [{ name: 'ご飯大盛り', qty: Math.round(tq * .22) }] : [], sources: sources, prev: prev, costMissing: [] };
+    // 曜日別・時間帯別（見本）
+    const weekdays = [0, 1, 2, 3, 4, 5, 6].map(k => ({ key: k, orders: 0, qty: 0, sales: 0, days: 0 }));
+    const hb = () => { const a = []; for (let k = 0; k < 24; k++) a.push({ key: k, orders: 0, qty: 0, sales: 0 }); return a; };
+    const hours = hb(), orderHours = hb();
+    const PW = { 11: .08, 12: .24, 13: .12, 14: .05, 15: .04, 16: .06, 17: .14, 18: .2, 19: .07 };
+    const OW = { 7: .03, 8: .06, 9: .09, 10: .1, 11: .12, 12: .1, 13: .05, 14: .04, 15: .04, 16: .05, 17: .06, 18: .06, 19: .05, 20: .07, 21: .08 };
+    days.forEach(x => {
+      if (x.date > today) return;
+      const k = dIdx(x.date), b = weekdays[k];
+      if (x.orders > 0 || (k !== 0 && k !== 1)) b.days++;
+      b.orders += x.orders; b.qty += x.qty; b.sales += x.sales;
+      const spread = (arr, W) => Object.keys(W).forEach(h => { const f = W[h]; arr[h].orders += Math.round(x.orders * f); arr[h].qty += Math.round(x.qty * f); arr[h].sales += Math.round(x.sales * f / 10) * 10; });
+      spread(hours, PW); spread(orderHours, OW);
+    });
+    const d = { ok: true, mode: range ? 'range' : 'month', month: ym, prevMonth: pym, from: list[0], to: list[list.length - 1], prevFrom: prevList[0], prevTo: prevList[prevList.length - 1], today: today,
+      days: days, items: items, options: tq ? [{ name: 'ご飯大盛り', qty: Math.round(tq * .22) }] : [], sources: sources, prev: prev, costMissing: [], weekdays: weekdays, hours: hours, orderHours: orderHours };
     return new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(d))), 250));
   }
 
@@ -3195,9 +3431,9 @@ const Demo = (function () {
 function bind() {
   $('#startForm').addEventListener('submit', start);
   $('#keyInput').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
-  $('#prevDay').onclick = () => S.view === 'sales' ? shiftMonth(-1) : goDate(addDays(S.viewDate || S.today, -1));
-  $('#nextDay').onclick = () => S.view === 'sales' ? shiftMonth(1) : goDate(addDays(S.viewDate || S.today, 1));
-  $('#todayBtn').onclick = () => { if (S.view === 'sales') { S.month = S.today.slice(0, 7); renderHeader(); loadSales(); } else goDate(S.today); };
+  $('#prevDay').onclick = () => S.view === 'sales' ? shiftPeriod(-1) : goDate(addDays(S.viewDate || S.today, -1));
+  $('#nextDay').onclick = () => S.view === 'sales' ? shiftPeriod(1) : goDate(addDays(S.viewDate || S.today, 1));
+  $('#todayBtn').onclick = () => { if (S.view === 'sales') { S.sper = { mode: 'month' }; S.perEdit = false; S.month = S.today.slice(0, 7); renderPeriod(); renderHeader(); loadSales(); } else goDate(S.today); };
   document.querySelectorAll('.views [data-view]').forEach(b => { b.onclick = () => setView(b.dataset.view); });
   ['#stockList', '#stockOptList'].forEach(sel => $(sel).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -3220,7 +3456,19 @@ function bind() {
   ch.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); });
   ch.addEventListener('focusin', e => { const i = hitIndex(e); if (i >= 0) showTip(i); });
   ch.addEventListener('focusout', hideTip);
-  let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(renderChart, 150); });
+  let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { renderChart(); if (S.sales && S.view === 'sales') renderBreakdowns(S.sales); }, 150); });
+  $('#sPerSeg').addEventListener('click', e => { const b = e.target.closest('[data-per]'); if (b) setPeriod(b.dataset.per); });
+  $('#sApply').onclick = applyCustom;
+  ['#sFrom', '#sTo'].forEach(x => $(x).addEventListener('keydown', e => { if (e.key === 'Enter') applyCustom(); }));
+  $('#sHourMode').addEventListener('click', e => { const b = e.target.closest('[data-hm]'); if (!b || !S.sales) return; S.hourMode = b.dataset.hm; renderBreakdowns(S.sales); });
+  ['#sDow', '#sHour'].forEach(sel => {
+    const box = $(sel), hit = e => { const t = e.target.closest && e.target.closest('.hit'); return t ? Number(t.dataset.i) : -1; };
+    box.addEventListener('pointermove', e => { const i = hit(e); if (i >= 0) showMiniTip(box, i); else hideMiniTip(box); });
+    box.addEventListener('pointerdown', e => { const i = hit(e); if (i >= 0) showMiniTip(box, i); });
+    box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideMiniTip(box); });
+    box.addEventListener('focusin', e => { const i = hit(e); if (i >= 0) showMiniTip(box, i); });
+    box.addEventListener('focusout', () => hideMiniTip(box));
+  });
   $('#retryBtn').onclick = () => { S.gen++; S.loading = false; refresh(); };
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { S.filter = b.dataset.f; renderTabs(); renderList(); } });
   $('#days').addEventListener('click', e => { const b = e.target.closest('[data-date]'); if (b) goDate(b.dataset.date); });

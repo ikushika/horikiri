@@ -163,6 +163,14 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .pay.paid{background:var(--green-weak);color:var(--green)}
 .pay.pending{background:var(--blue-weak);color:var(--blue)}
 .c-meta .chop{color:var(--sub)}
+.ptype{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 10px 0 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;font-weight:800;color:var(--ink)}
+.ptype svg.i{width:15px;height:15px;color:var(--sub)}
+.ptype.open{border-color:var(--ink)}
+.ptype.cl{background:var(--blue-weak);border-color:#B9CCEA;color:var(--blue)}
+.ptype-sel{display:flex;gap:6px;margin-top:8px}
+.ptype-sel button{flex:1;height:46px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:700;color:var(--ink)}
+.ptype-sel button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wk-pay button{height:44px;font-size:15px}
 .c-meta .chop.no{color:var(--ink);font-weight:700}
 .c-meta .cp{color:var(--sub);font-size:13px}
 .c-note{background:var(--yellow);border-radius:8px;padding:7px 10px;font-size:14px;font-weight:600;white-space:pre-wrap;word-break:break-word}
@@ -277,7 +285,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .wm em.zero{background:var(--red-weak);color:var(--red)}
 .wm.in{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .wm.in b{padding-right:14px}
-.wm i{position:absolute;top:-8px;right:-6px;min-width:26px;height:26px;border-radius:999px;background:var(--ink);color:#fff;font-style:normal;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 7px;box-shadow:0 0 0 2px #fff}
+.wm > i{position:absolute;top:-8px;right:-6px;min-width:26px;height:26px;border-radius:999px;background:var(--ink);color:#fff;font-style:normal;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 7px;box-shadow:0 0 0 2px #fff}
 .wk-lines{list-style:none;border:1.5px solid var(--line);border-radius:14px;padding:2px 12px}
 .wk-lines .wk-msg{padding:16px 0;text-align:center;color:var(--sub);font-size:13.5px}
 .wl{padding:11px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
@@ -335,6 +343,94 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .wd-items li{font-size:15px;font-weight:700;padding:3px 0;display:flex;gap:10px}
 .wd-items li span{min-width:34px;font-weight:800}
 .wd-hint{margin:12px auto 0!important;max-width:440px;background:var(--bg);border-radius:12px;padding:10px 14px;font-size:13.5px!important;color:var(--ink)!important;line-height:1.6;text-align:left}
+
+/* ---------- お弁当の色 ---------- */
+.cdot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);flex:none}
+.c-items li.got .cdot{opacity:.45}
+.wm b .cdot{width:12px;height:12px;margin-right:5px}
+.pn .cdot{width:12px;height:12px;margin-right:6px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.swatches button{width:40px;height:40px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);position:relative}
+.swatches button.on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+.swatches button.on::after{content:"";position:absolute;left:14px;top:12px;width:11px;height:6px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg)}
+.swatches .sw-auto{width:auto;height:40px;border-radius:999px;background:#fff;border:1.5px solid var(--line);box-shadow:none;padding:0 14px 0 8px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.swatches .sw-auto i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.swatches .sw-auto i.none{background:repeating-linear-gradient(45deg,#fff 0 4px,#E4DED6 4px 8px)}
+.swatches .sw-auto.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.swatches .sw-auto.on::after{display:none}
+
+/* ---------- レジ締め ---------- */
+.reg{padding:16px;max-width:1500px;margin:0 auto}
+.reg-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.reg-grid{grid-template-columns:minmax(0,1fr)}}
+.reg-hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.reg-hd h2{margin:0}
+.reg-hd .btn{margin-left:auto;height:38px;font-size:13.5px;padding:0 12px;flex:none}
+.reg-lead{font-size:13px;color:var(--sub);margin:0 0 8px;line-height:1.6}
+.den{list-style:none}
+.den li{display:grid;grid-template-columns:84px auto 22px minmax(0,1fr);align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.den li:first-child{border-top:0}
+.den-l b{font-size:18px;font-weight:800}
+.den-l small{font-size:12px;color:var(--sub);font-weight:700;margin-left:3px}
+.den-in{display:flex;align-items:center;gap:4px}
+.den-in button{width:44px;height:44px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.den-in button svg.i{width:20px;height:20px}
+.den-in button:active{background:var(--line)}
+.den-in input{width:86px;height:46px;border:1.5px solid var(--line);border-radius:10px;text-align:right;font-size:22px;font-weight:800;padding:0 10px;font-family:inherit;color:var(--ink);background:#fff;outline:0;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.den-in input::-webkit-outer-spin-button,.den-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.den-in input:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--blue-weak)}
+.den-x{font-size:13px;color:var(--sub);font-weight:700}
+.den-sub{text-align:right;font-size:17px;font-weight:800}
+.den-sub.zero{color:var(--mute);font-weight:600}
+.reg-cash{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:8px;padding:12px 14px;background:var(--dark);color:#fff;border-radius:12px}
+.reg-cash span{font-size:15px;font-weight:700}
+.reg-cash b{font-size:34px;font-weight:800;letter-spacing:-.01em}
+.reg-sum > .fl{margin-top:0}
+.rs{display:flex;flex-direction:column;margin-top:4px}
+.rs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.rs-row > span:first-child{font-size:14.5px;font-weight:700;display:flex;flex-direction:column;gap:1px}
+.rs-row small{font-size:12px;color:var(--sub);font-weight:500}
+.rs-row > b{font-size:20px;font-weight:800}
+.rs-row.sub > b{font-size:16px;color:var(--sub)}
+.rs-row.sub > span:first-child{padding-left:14px;font-weight:600}
+.rs-row.total{background:var(--bg);margin:0 -14px;padding:10px 14px}
+.rs-row .yen-in{height:46px;flex:none}
+.rs-row .yen-in input{width:110px;font-size:19px;-moz-appearance:textfield}
+.rs-row .yen-in input::-webkit-outer-spin-button,.rs-row .yen-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.rs-diff{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:8px 0 4px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line)}
+.rs-diff span{font-size:15px;font-weight:800}
+.rs-diff b{font-size:30px;font-weight:800;text-align:right}
+.rs-diff em{font-style:normal;font-size:13px;font-weight:800;border-radius:999px;padding:4px 10px;background:#fff;color:var(--sub);white-space:nowrap}
+.rs-diff.ok{background:var(--green-weak);border-color:var(--green)}
+.rs-diff.ok em{color:var(--green)}
+.rs-diff.over{background:var(--orange-weak);border-color:var(--orange)}
+.rs-diff.over em{color:#A3470A}
+.rs-diff.short{background:var(--red-weak);border-color:var(--red)}
+.rs-diff.short b,.rs-diff.short em{color:var(--red)}
+.reg-warn{margin:6px 0;background:var(--yellow);border:1px solid #EAD891;color:#6B4E00;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;line-height:1.6}
+.rs-collect{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--ink)}
+.rs-collect > span{font-size:15px;font-weight:800;display:flex;flex-direction:column}
+.rs-collect small{font-size:12px;color:var(--sub);font-weight:500}
+.rs-collect b{font-size:28px;font-weight:800;text-align:right}
+.reg-online{font-size:12.5px;color:var(--sub);margin-top:8px;line-height:1.6}
+.reg-online:empty{display:none}
+.reg-save{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.reg-save span{flex:1;font-size:13px;font-weight:700;color:var(--sub);line-height:1.5}
+.reg-save span.saved{color:var(--green)}
+.reg-save span.dirty{color:#A3470A}
+.reg-save .btn{flex:none;min-width:150px;height:52px;font-size:16px}
+.reg-hist{margin-top:14px}
+.reg-hist table.st{min-width:640px}
+.reg-hist tr[data-rdate]{cursor:pointer}
+.reg-hist tr[data-rdate]:hover td{background:var(--bg)}
+.reg-hist tr.on td{background:var(--orange-weak)}
+.reg-hist td.ok{color:var(--green);font-weight:800}
+.reg-hist td.over{color:#A3470A;font-weight:800}
+.reg-hist td.short{color:var(--red);font-weight:800}
+.reg-hist td.memo{text-align:left;white-space:normal;color:var(--sub);min-width:140px}
+.reg-msg{font-size:13.5px;color:var(--sub);padding:6px 0;text-align:left!important}
+.reg.loading .rs,.reg.loading .reg-hist{opacity:.55}
+@media (max-width:520px){.den li{grid-template-columns:62px auto 16px minmax(0,1fr);gap:5px}.den-l b{font-size:16px}.den-in button{width:40px}.den-in input{width:64px;font-size:20px;padding:0 8px}.den-sub{font-size:14px}.reg-cash b{font-size:28px}.rs-diff b{font-size:24px}.rs-row .yen-in input{width:90px}.reg-save{flex-wrap:wrap}.reg-save .btn{width:100%}}
 
 /* ---------- view switch ---------- */
 .views{display:flex;background:#1E1A17;border-radius:12px;padding:4px;gap:4px}
@@ -644,6 +740,9 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
 .toast.err{background:var(--red)}
 .toast button{background:rgba(255,255,255,.16);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* スマホ：上のタブを1行に（6つ） */
+@media (max-width:520px){.views{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.views::-webkit-scrollbar{display:none}.views button{padding:0 8px;font-size:13.5px;flex:none}.den-l small{display:none}}
+.reg-sum .rs-collect + .fl{margin-top:14px}
 </style>
 </head>
 <body>
@@ -685,6 +784,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
     <div class="views" role="tablist" aria-label="表示の切り替え">
       <button type="button" role="tab" data-view="orders" class="on" aria-selected="true"><svg class="i" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 12h6M9 16h4"/></svg>注文</button>
       <button type="button" role="tab" data-view="sales" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16v-7"/></svg>売上</button>
+      <button type="button" role="tab" data-view="register" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg>レジ</button>
       <button type="button" role="tab" data-view="stock" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>在庫</button>
       <button type="button" role="tab" data-view="menu" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14.5"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5H6.5A2.5 2.5 0 0 0 4 19.5zM8 7h8M8 11h6"/></svg>メニュー</button>
       <button type="button" role="tab" data-view="promo" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M15.5 9 8.5 15"/></svg>クーポン</button>
@@ -788,6 +888,44 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
       </div>
     </div>
     <p class="sales-note" id="salesNote">売上＝お会計金額（クーポン割引後・税込）。税抜は軽減税率8%で計算しています。キャンセル・オンライン決済待ちは含みません。スプレッドシートの「日別売上」シートと同じ考え方で、1分ごとに自動で更新します。</p>
+  </main>
+
+  <main class="reg" id="regView" hidden>
+    <div class="reg-grid">
+      <section class="panel reg-count">
+        <div class="reg-hd"><h2><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg>レジの現金を数える</h2><button class="btn line" id="regClear" type="button">枚数を消す</button></div>
+        <p class="reg-lead">1万円札から順に、枚数を入れます（入れたら「次へ」で下の行に進みます）。</p>
+        <ul class="den" id="regDen"></ul>
+        <div class="reg-cash"><span>レジの現金</span><b class="num" id="regCash">¥0</b></div>
+      </section>
+      <section class="panel reg-sum">
+        <h2><svg class="i" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 13l2 2 4-4"/></svg>レジ締め<small id="regDay"></small></h2>
+        <label class="fl"><span>担当者</span><input type="text" id="regStaff" list="regStaffList" maxlength="20" autocomplete="off" placeholder="名前を入れる"></label>
+        <datalist id="regStaffList"></datalist>
+        <div class="rs">
+          <div class="rs-row"><span>開店時の準備金<small id="regFloatNote">前の日の「翌日準備金」が入ります</small></span><span class="yen-in"><input type="number" id="regFloat" inputmode="numeric" min="0" aria-label="開店時の準備金"><span>円</span></span></div>
+          <div class="rs-row"><span>店頭払いの売上<small id="regStoreNote">受け渡し済みの注文</small></span><b class="num" id="regStore">—</b></div>
+          <div class="rs-row sub"><span>うち カード<small id="regCardNote">0件</small></span><b class="num" id="regCard">¥0</b></div>
+          <div class="rs-row sub"><span>うち QR・電子マネー<small id="regQrNote">0件</small></span><b class="num" id="regQr">¥0</b></div>
+          <div class="rs-row"><span>現金売上<small>払い方は、注文カードの「現金」を押すと変えられます</small></span><b class="num" id="regSales">¥0</b></div>
+          <div class="rs-row total"><span>あるべき現金<small>開店時の準備金 ＋ 現金売上</small></span><b class="num" id="regExpected">¥0</b></div>
+          <div class="rs-row"><span>レジの現金<small>左で数えた額</small></span><b class="num" id="regCash2">¥0</b></div>
+        </div>
+        <div class="rs-diff" id="regDiff"><span>過不足</span><b class="num" id="regDiffV">—</b><em id="regDiffT">お金を数えると出ます</em></div>
+        <div class="reg-warn" id="regWarn" hidden></div>
+        <div class="rs">
+          <div class="rs-row"><span>翌日準備金<small>レジに残して、次の日の準備金にする額</small></span><span class="yen-in"><input type="number" id="regNext" inputmode="numeric" min="0" aria-label="翌日準備金"><span>円</span></span></div>
+        </div>
+        <div class="rs-collect"><span>売上金として回収<small>レジの現金 − 翌日準備金</small></span><b class="num" id="regCollect">—</b></div>
+        <label class="fl"><span>メモ<small>任意。過不足の理由など</small></span><input type="text" id="regMemo" maxlength="200" autocomplete="off"></label>
+        <p class="reg-online" id="regOnline"></p>
+        <div class="reg-save"><span id="regState">まだ保存していません</span><button class="btn primary" id="regSave" type="button">保存する</button></div>
+      </section>
+    </div>
+    <section class="panel reg-hist">
+      <h2><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>最近のレジ締め<small>行を押すとその日へ</small></h2>
+      <div class="tbl-wrap"><table class="st" id="regHist"></table></div>
+    </section>
   </main>
 
   <main class="stock" id="stockView" hidden>
@@ -905,6 +1043,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
     <label class="fl"><span>説明<small>注文ページに出る説明文</small></span><textarea id="meDesc" maxlength="300"></textarea></label>
     <div class="fl"><span>オプション<small>名前と追加料金（例：ご飯大盛り ＋100）</small></span><div class="opt-rows" id="meOpts"></div><button type="button" class="add-row" id="meOptAdd">＋ オプションを追加</button></div>
     <label class="fl"><span>バッジ<small>写真の上に出る文字。カンマ区切りで2つまで（例：人気No.1,期間限定）</small></span><input type="text" id="meBadges" maxlength="40" autocomplete="off"></label>
+    <div class="fl"><span>色<small>注文カードなどで、商品名の左に丸で出ます。お弁当は、選ばなければ自動の色</small></span><div class="swatches" id="meColor"></div></div>
     <div class="fsw"><div><b>注文ページに出す</b><small>オフにすると、お客様のページに出なくなります（あとで戻せます）</small></div><button class="sw" id="meVisible" type="button" aria-label="注文ページに出す"></button></div>
     <div class="cost-box">
       <h4>原価（1食あたり・税込）</h4>
@@ -1017,6 +1156,8 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
         <select id="wkTime" aria-label="受け取り時間" hidden></select>
       </div>
       <label class="wk-handed" id="wkHandedRow"><input type="checkbox" id="wkHanded"><span class="box" aria-hidden="true"></span><span><b>もうお渡しした</b><small>作り置きをその場でお渡ししたとき。「受け渡し済み」で登録します</small></span></label>
+      <h4 class="wk-h">お支払い<small>レジ締めで現金売上を出すのに使います</small></h4>
+      <div class="seg2 wk-pay" id="wkPay"><button type="button" data-p="現金" class="on">現金</button><button type="button" data-p="カード">カード</button><button type="button" data-p="QR・電子マネー">QR・電子マネー</button></div>
       <details class="wk-more" id="wkMore">
         <summary>お名前・電話番号・お箸・備考・クーポン<small>なくてもOK</small></summary>
         <div class="f2">
@@ -1263,8 +1404,11 @@ function apply(d) {
   S.orders = (d.orders || []).map(o => {
     // 作成済みのチェックを送っている間は、押した直後の表示を保つ（20秒ごとの読み込みで戻らないように）
     if (madeOps[o.id]) { const cur = prevO.find(x => x.id === o.id); if (cur) { o.made = cur.made; o.madeLines = cur.madeLines; } }
+    if (ptOps[o.id]) { const cur = prevO.find(x => x.id === o.id); if (cur) o.storePay = cur.storePay; }
     return o;
   });
+  S.ordersDate = d.date;
+  if (d.colors) S.colors = d.colors;
   S.recent = d.recent || [];
   S.days = d.days || {};
   if (d.controls && !S.ctlBusy) S.controls = d.controls;
@@ -1281,6 +1425,7 @@ function goDate(ds) {
   S.orders = []; S.gen++; S.loading = false;
   render();
   refresh();
+  if (S.view === 'register') loadRegister();
 }
 
 /* ===== 新着の検知 ===== */
@@ -1383,6 +1528,7 @@ const FILTERS = [
 
 function render() {
   renderHeader(); renderKpis(); renderTabs(); renderList(); renderSide(); renderSync(); renderSoundBtn(); renderControls(); renderStock(); renderWalk();
+  if (S.view === 'register' && R.date) regCalc();
 }
 function renderHeader() {
   if (S.view === 'sales') {
@@ -1460,13 +1606,17 @@ function card(o, now) {
   const got = i => made || doneL.indexOf(i) >= 0;
   const items = lines.map((l, i) => {
     const hasOp = l.options && l.options.length, g = lineChk && got(i);
-    return '<li class="' + (hasOp ? 'has-op' : '') + (g ? ' got' : '') + '"><span class="q num">' + (l.qty === '' ? '' : '×' + esc(l.qty)) + '</span><span class="n">' + esc(l.name) + '</span>' +
+    return '<li class="' + (hasOp ? 'has-op' : '') + (g ? ' got' : '') + '"><span class="q num">' + (l.qty === '' ? '' : '×' + esc(l.qty)) + '</span><span class="n">' + dotHtml(colorOf(l)) + esc(l.name) + '</span>' +
       (lineChk ? '<label class="lchk" title="作った"><input type="checkbox" data-mline="' + i + '" data-id="' + esc(o.id) + '" aria-label="' + esc(l.name) + (hasOp ? '（' + esc(l.options.join('・')) + '）' : '') + 'を作った"' + (g ? ' checked' : '') + '><span class="box" aria-hidden="true"></span></label>' : '') +
       (hasOp ? '<span class="op">' + l.options.map(x => '<span>' + esc(x) + '</span>').join('') + '</span>' : '') + '</li>';
   }).join('');
   const nDone = made ? lines.length : doneL.length, prog = lineChk && !made && lines.length > 1 && nDone > 0 ? '<small class="prog num">' + nDone + '/' + lines.length + '</small>' : '';
+  // 店頭払いは払い方（現金・カード・QR・電子マネー）を押して変えられる。未選択は現金として数える
+  const sp = o.storePay || '現金', storeOrder = o.payMethod === '店頭払い' && o.status !== ST.CANCEL, ptOpen = S.ptOpen === o.id;
   const pay = o.payState === PS.PAID ? '<span class="pay paid">お支払い済み ' + yen(o.total) + '</span>' :
-    pending ? '<span class="pay pending">' + esc(o.payState) + '</span>' : '<span class="pay store">店頭でお会計 ' + yen(o.total) + '</span>';
+    pending ? '<span class="pay pending">' + esc(o.payState) + '</span>' : '<span class="pay store">店頭でお会計 ' + yen(o.total) + '</span>' +
+    (storeOrder ? '<button type="button" class="ptype' + (sp !== '現金' ? ' cl' : '') + (ptOpen ? ' open' : '') + '" data-ptype="' + esc(o.id) + '" aria-expanded="' + ptOpen + '" aria-label="お支払いの方法：' + esc(sp) + '（押すと変えられます）">' + esc(sp) + '<svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' : '');
+  const ptSel = storeOrder && ptOpen ? '<div class="ptype-sel" role="group" aria-label="お支払いの方法">' + STORE_PAY.map(t => '<button type="button" data-pset="' + esc(t) + '" data-id="' + esc(o.id) + '"' + (sp === t ? ' class="on"' : '') + '>' + esc(t) + '</button>').join('') + '</div>' : '';
   const tel = String(o.phone || '').replace(/[^\d+]/g, '');
   const busy = !!S.busy[o.id];
   let acts = '';
@@ -1480,12 +1630,38 @@ function card(o, now) {
     '<div class="c-name">' + nameHtml(o) + (tel ? '<a class="c-tel" href="tel:' + esc(tel) + '">' + esc(o.phone) + '</a>' : '') + '</div>' +
     '<ul class="c-items">' + items + '</ul>' +
     '<div class="c-meta">' + pay + '<span class="chop' + (o.chopsticks === '不要' ? ' no' : '') + '">お箸 ' + esc(o.chopsticks || '必要') + '</span>' +
-    (o.coupon ? '<span class="cp">クーポン ' + esc(o.coupon) + (o.discount ? '（−' + yen(o.discount) + '）' : '') + '</span>' : '') + '</div>' +
+    (o.coupon ? '<span class="cp">クーポン ' + esc(o.coupon) + (o.discount ? '（−' + yen(o.discount) + '）' : '') + '</span>' : '') + '</div>' + ptSel +
     (o.note ? '<div class="c-note">備考：' + esc(o.note) + '</div>' : '') +
     (acts ? '<div class="c-acts">' + acts + '</div>' : '') +
     '<div class="c-sub">受付 ' + (o.created ? esc(md(jstDateOf(o.created)) + ' ' + hmOf(o.created)) : '—') + (o.source ? '・' + esc(srcLabel(o.source)) : '') + '</div>' +
     '</article>';
 }
+const STORE_PAY = ['現金', 'カード', 'QR・電子マネー'];
+const ptOps = {}; // 払い方を送っている注文
+async function sendPayType(id, t) {
+  const o = S.orders.find(x => x.id === id); S.ptOpen = '';
+  if (!o || (o.storePay || '現金') === t) { render(); return; }
+  const prev = o.storePay || '';
+  o.storePay = t; ptOps[id] = (ptOps[id] || 0) + 1; render();
+  let err = null;
+  try {
+    const d = await apiPost({ action: 'paytype', key: S.key, order: id, payType: t });
+    if (!d || !d.ok) throw new Error(d && d.error === '不明なリクエストです' ? OLD_GAS : (d && d.error) || '変更できませんでした');
+  } catch (e) { err = e; }
+  if (--ptOps[id] <= 0) delete ptOps[id];
+  if (err) {
+    const cur = S.orders.find(x => x.id === id); if (cur && cur.storePay === t) cur.storePay = prev;
+    toast((err.name !== 'TypeError' && err.name !== 'AbortError' && err.message) || '通信できませんでした。もう一度押してください', null, true);
+  } else toast('No.' + id + ' の払い方を「' + t + '」にしました');
+  render();
+}
+// お弁当の色（メニューシートの「色」。空のお弁当は自動）
+const ITEM_PALETTE = ['#2D6FD1', '#2E9E5B', '#D93A3A', '#F08A00', '#8B5A2B', '#E0559A', '#7B4FC9', '#13A3A8', '#D9A900', '#7A7570'];
+function colorOf(l) {
+  const c = S.colors && ((l.id && S.colors.byId[l.id]) || S.colors.byName[l.name]) || '';
+  return /^#[0-9A-Fa-f]{6}$/.test(c) ? c : '';
+}
+const dotHtml = c => c ? '<i class="cdot" style="background:' + c + '" aria-hidden="true"></i>' : '';
 // 店頭のお客さま（ダッシュボードから入力）は「店頭 12番」。名前があれば「店頭 堀切様 12番」
 const shortNo = id => Number(String(id || '').split('-')[1]) || 0;
 function nameHtml(o) {
@@ -1509,7 +1685,7 @@ function renderSide() {
   const names = Object.keys(map).sort((a, b) => map[b].total - map[a].total);
   $('#prod').innerHTML = names.length ? names.map(n => {
     const m = map[n], opts = Object.keys(m.opts);
-    return '<li><span class="pn">' + esc(n) + '</span><span class="pr">残り <b class="num">' + m.open + '</b></span><span class="pt num">' + m.total + '</span>' +
+    return '<li><span class="pn">' + dotHtml(colorOf({ name: n })) + esc(n) + '</span><span class="pr">残り <b class="num">' + m.open + '</b></span><span class="pt num">' + m.total + '</span>' +
       (opts.length ? '<span class="po">' + opts.map(x => '<span>' + esc(x) + ' ' + m.opts[x] + '</span>').join('') + '</span>' : '') + '</li>';
   }).join('') : '<li class="prod-empty">この日の注文はまだありません</li>';
   // 予約が入っている日
@@ -1696,7 +1872,7 @@ function renderMenu() {
     const tags = (!m.visible ? '<span class="hide">注文ページに出していません</span>' : '') + (m.soldOut ? '<span class="sold">販売停止中</span>' : '') +
       (m.badges || []).map(b => '<span>' + esc(b) + '</span>').join('') + (m.options.length ? '<span>オプション ' + m.options.length + '</span>' : '');
     return '<li class="mi' + (m.visible ? '' : ' off') + '"><div class="mi-ph"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')"' : '') + '>' + (img ? '' : POT_SVG) + '</div>' +
-      '<div class="mi-b"><b>' + esc(m.name) + '</b><div class="mi-p num">' + yen(m.price) + '</div>' +
+      '<div class="mi-b"><b>' + dotHtml(m.color || m.autoColor || '') + esc(m.name) + '</b><div class="mi-p num">' + yen(m.price) + '</div>' +
       '<div class="mi-c' + (m.cost == null ? ' none' : '') + '">' + (m.cost == null ? '原価が未登録です' : '原価 ' + yen(Math.round(m.cost)) + '・原価率 ' + costRate(m.cost, m.price) + '%') + '</div>' +
       (tags ? '<div class="mi-tags">' + tags + '</div>' : '') + '</div>' +
       '<div class="mi-acts"><button type="button" data-mmove="-1" data-id="' + esc(m.id) + '" aria-label="上へ"' + (i === 0 ? ' disabled' : '') + '>' + UP_SVG + '</button>' +
@@ -1736,7 +1912,7 @@ let ME = null;
 function openMenuEdit(id) {
   const items = S.mdata ? S.mdata.items : [];
   const m = id ? items.find(x => x.id === id) : null;
-  ME = { id: m ? m.id : '', photo: null, image: m ? (m.image || THUMBS[m.id] || '') : '', visible: m ? m.visible : true, category: m ? m.category : 'お弁当' };
+  ME = { id: m ? m.id : '', photo: null, image: m ? (m.image || THUMBS[m.id] || '') : '', visible: m ? m.visible : true, category: m ? m.category : 'お弁当', color: m ? (m.color || '') : '', autoColor: m ? (m.autoColor || '') : '' };
   $('#meTitle').textContent = m ? '商品を編集' : '商品を追加';
   $('#meName').value = m ? m.name : '';
   $('#mePrice').value = m ? m.price : '';
@@ -1747,10 +1923,16 @@ function openMenuEdit(id) {
   $('#meOpts').innerHTML = ''; baseOpts.forEach(o => addOptRow(o));
   $('#meCost').value = m && m.cost != null ? m.cost : '';
   $('#meVisible').classList.toggle('on', ME.visible);
+  renderSwatches();
   setPv('#mePv', ME.image);
   $('#mEdit').hidden = false;
   calcCost();
   setTimeout(() => (m ? $('#mePrice') : $('#meName')).focus(), 50);
+}
+function renderSwatches() {
+  const pal = (S.mdata && S.mdata.palette) || ITEM_PALETTE, a = ME.autoColor;
+  $('#meColor').innerHTML = '<button type="button" class="sw-auto' + (!ME.color ? ' on' : '') + '" data-col="" aria-pressed="' + !ME.color + '"><i' + (a ? ' style="background:' + a + '"' : ' class="none"') + '></i>自動' + (a ? '' : '（色なし）') + '</button>' +
+    pal.map(c => '<button type="button" class="swc' + (ME.color === c ? ' on' : '') + '" data-col="' + c + '" style="--c:' + c + '" aria-label="色 ' + c + '" aria-pressed="' + (ME.color === c) + '"></button>').join('');
 }
 function setPv(sel, url) { const pv = $(sel); pv.style.backgroundImage = url ? 'url("' + url.replace(/"/g, '%22') + '")' : ''; pv.innerHTML = url ? '' : POT_SVG; }
 function addOptRow(o) {
@@ -1776,7 +1958,7 @@ async function saveMenuEdit() {
   const opts = [...$('#meOpts').querySelectorAll('.opt-row')].map(r => { const i = r.querySelectorAll('input'); return { name: i[0].value.trim(), price: Math.round(num0(i[1].value)) }; }).filter(o => o.name);
   const costV = $('#meCost').value.trim();
   if (costV !== '' && !(Number(costV) >= 0)) { toast('原価は0以上の数字で入れてください', null, true); $('#meCost').focus(); return; }
-  const item = { id: ME.id, category: ME.category, name: name, price: Math.round(Number(price)), dailyLimit: Math.max(0, Math.round(num0($('#meLimit').value))), desc: $('#meDesc').value.trim(), options: opts, badges: $('#meBadges').value.trim(), visible: ME.visible, cost: costV };
+  const item = { id: ME.id, category: ME.category, name: name, price: Math.round(Number(price)), dailyLimit: Math.max(0, Math.round(num0($('#meLimit').value))), desc: $('#meDesc').value.trim(), options: opts, badges: $('#meBadges').value.trim(), visible: ME.visible, cost: costV, color: ME.color || '' };
   const btn = $('#meSave'); btn.disabled = true; btn.textContent = '保存中…';
   try {
     let d = await postTab({ action: 'menu', op: 'save', item: item });
@@ -2111,6 +2293,7 @@ function setView(v) {
   document.querySelectorAll('.views [data-view]').forEach(b => { const on = b.dataset.view === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   $('#ordersView').hidden = v !== 'orders';
   $('#salesView').hidden = v !== 'sales';
+  $('#regView').hidden = v !== 'register';
   $('#stockView').hidden = v !== 'stock';
   $('#menuView').hidden = v !== 'menu';
   $('#promoView').hidden = v !== 'promo';
@@ -2123,6 +2306,7 @@ function setView(v) {
     loadSales();
   } else if (v === 'menu') { renderHeader(); renderMenu(); loadMenu(); }
   else if (v === 'promo') { renderHeader(); renderPromo(); loadPromo(); }
+  else if (v === 'register') { renderHeader(); render(); renderRegister(); loadRegister(); }
   else { renderHeader(); render(); }
   window.scrollTo(0, 0);
 }
@@ -2370,12 +2554,12 @@ async function sendMade(id, op) {
 }
 const setMade = (id, made) => sendMade(id, { made: made });
 /* ===== 店頭注文の入力（お店に買いに来たお客さま） ===== */
-const W = { lines: [], when: 'now', chop: '必要', busy: false, rid: '', menu: null, menuErr: '' };
+const W = { lines: [], when: 'now', chop: '必要', pay: '現金', busy: false, rid: '', menu: null, menuErr: '' };
 const PLUS_SVG = '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', MINUS_SVG = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>';
 // 送信ID：同じ内容で押し直したときは2重に登録しない。内容を変えたら新しいIDに
 function walkDirty() { W.rid = 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 function openWalk() {
-  W.lines = []; W.when = 'now'; W.chop = '必要'; W.busy = false; walkDirty();
+  W.lines = []; W.when = 'now'; W.chop = '必要'; W.pay = '現金'; W.busy = false; walkDirty();
   ['#wkName', '#wkPhone', '#wkCoupon', '#wkNote'].forEach(x => { $(x).value = ''; });
   $('#wkHanded').checked = false; $('#wkMore').open = false;
   $('#wkForm').hidden = false; $('#wkDone').hidden = true;
@@ -2459,7 +2643,7 @@ function renderWalk() {
       if (c && c.state === 'stop') tag = '<em class="zero">販売停止中</em>';
       else if (c && c.stockLeft != null) { const left = c.stockLeft - q; tag = '<em class="' + (left <= 0 ? 'zero' : left <= 3 ? 'low' : '') + '">残り' + Math.max(0, left) + '</em>'; }
       else if (c && c.state === 'today') tag = '<em class="zero">今日売切中</em>';
-      return '<button type="button" class="wm' + (q ? ' in' : '') + '" data-wadd="' + esc(m.id) + '"><b>' + esc(m.name) + '</b><span class="num">' + yen(m.price) + '</span>' + tag + (q ? '<i class="num">' + q + '</i>' : '') + '</button>';
+      return '<button type="button" class="wm' + (q ? ' in' : '') + '" data-wadd="' + esc(m.id) + '"><b>' + dotHtml(colorOf(m)) + esc(m.name) + '</b><span class="num">' + yen(m.price) + '</span>' + tag + (q ? '<i class="num">' + q + '</i>' : '') + '</button>';
     }).join('');
   $('#wkLines').innerHTML = !W.lines.length ? '<li class="wk-msg">上の商品を押すと、ここに入ります</li>' : W.lines.map((l, i) => {
     const m = wkItem(l.id) || { name: '（メニューから消えた商品）', options: [] };
@@ -2471,7 +2655,7 @@ function renderWalk() {
       return '<button type="button" class="wo' + (on ? ' on' : '') + '" data-wopt="' + i + '" data-name="' + esc(o.name) + '" aria-pressed="' + on + '">' + esc(o.name) +
         (o.price ? ' <small>' + (o.price > 0 ? '+' : '−') + Math.abs(o.price) + '</small>' : '') + note + '</button>';
     }).join('');
-    return '<li class="wl"><div class="wl-top"><b>' + esc(m.name) + '</b><span class="num">' + yen(wkUnit(l) * l.qty) + '</span></div>' +
+    return '<li class="wl"><div class="wl-top"><b>' + dotHtml(colorOf({ id: l.id, name: m.name })) + esc(m.name) + '</b><span class="num">' + yen(wkUnit(l) * l.qty) + '</span></div>' +
       '<div class="wl-bot"><div class="wl-opts">' + opts + '</div><div class="wl-step">' +
       '<button type="button" data-wstep="' + i + '" data-d="-1" aria-label="1つ減らす">' + MINUS_SVG + '</button><b class="num">' + l.qty + '</b>' +
       '<button type="button" data-wstep="' + i + '" data-d="1" aria-label="1つ増やす">' + PLUS_SVG + '</button></div></div></li>';
@@ -2489,6 +2673,7 @@ function renderWalk() {
   $('#wkHandedRow').hidden = W.when !== 'now';
   $('#wkHandedRow').classList.toggle('on', $('#wkHanded').checked);
   document.querySelectorAll('#wkChop [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === W.chop));
+  document.querySelectorAll('#wkPay [data-p]').forEach(b => { b.classList.toggle('on', b.dataset.p === W.pay); b.setAttribute('aria-pressed', b.dataset.p === W.pay); });
   const n = W.lines.reduce((t, l) => t + l.qty, 0);
   $('#wkSave').disabled = !n || W.busy || !W.menu;
   $('#wkSave').innerHTML = W.busy ? '登録しています…' : n ? '登録する <small class="num">' + yen(wkTotal()) + '・' + n + '個</small>' : '商品を選んでください';
@@ -2502,7 +2687,7 @@ async function walkSave() {
   if (phone && !/^0\d{9,10}$/.test(phone)) { $('#wkMore').open = true; $('#wkPhone').focus(); toast('電話番号を確かめてください（空欄でも登録できます）', null, true); return; }
   W.busy = true; renderWalk();
   try {
-    const d = await apiPost({ action: 'walkin', key: S.key, rid: W.rid, items: items, time: time, handed: W.when === 'now' && $('#wkHanded').checked,
+    const d = await apiPost({ action: 'walkin', key: S.key, rid: W.rid, items: items, time: time, handed: W.when === 'now' && $('#wkHanded').checked, payType: W.pay,
       coupon: $('#wkCoupon').value.trim(), customer: { name: $('#wkName').value.trim(), phone: phone, chopsticks: W.chop, note: $('#wkNote').value.trim() } });
     if (!d || !d.ok) {
       if (d && (d.code === 'badkey' || d.code === 'nokey')) { closeWalk(); showStart(d.error); return; }
@@ -2521,7 +2706,7 @@ function showWalkDone(o) {
   $('#wkForm').hidden = true; $('#wkDone').hidden = false;
   $('#wdOk').textContent = done ? '受け渡し済みで登録しました' : '登録しました';
   $('#wdNo').textContent = no;
-  $('#wdId').textContent = 'No.' + o.id + '・' + o.time + ' 受け取り・' + yen(o.total) + '（' + o.qty + '個）' + (o.discount ? '・クーポン −' + yen(o.discount) : '');
+  $('#wdId').textContent = 'No.' + o.id + '・' + o.time + ' 受け取り・' + yen(o.total) + '（' + o.qty + '個）' + (o.storePay ? '・' + o.storePay : '') + (o.discount ? '・クーポン −' + yen(o.discount) : '');
   $('#wdItems').innerHTML = String(o.itemsText || '').split('\n').filter(Boolean).map(t => {
     const m = t.match(/^(.*) ×(\d+)$/);
     return '<li><span class="num">×' + esc(m ? m[2] : '') + '</span>' + esc(m ? m[1] : t) + '</li>';
@@ -2530,6 +2715,157 @@ function showWalkDone(o) {
     '伝票にこの番号を書いてください。お渡しのときは「' + no + '番でお待ちのお客さま」とお呼びできます。注文一覧には「店頭 ' + no + '番」で出ています。';
   $('#walk .modal-box').scrollTop = 0;
   setTimeout(() => $('#wdNext').focus(), 30);
+}
+/* ===== レジ締め ===== */
+const DEN = [10000, 5000, 2000, 1000, 500, 100, 50, 10, 5, 1];
+const DEN_L = ['1万円', '5千円', '2千円', '千円', '500円', '100円', '50円', '10円', '5円', '1円'];
+const R = { date: '', data: null, gen: 0, loading: false, saving: false, dirty: false, err: '', built: false };
+const K_REGSTAFF = 'ks_regstaff', regDraftKey = ds => 'ks_regdraft_' + ds;
+const regInt = v => { const n = Math.floor(Number(String(v == null ? '' : v).replace(/[^\d]/g, ''))); return Number.isFinite(n) ? n : 0; };
+const signYen = n => (n < 0 ? '−' : n > 0 ? '+' : '±') + yen(Math.abs(n));
+function regBuild() {
+  if (R.built) return; R.built = true;
+  $('#regDen').innerHTML = DEN.map((v, i) => '<li><span class="den-l"><b>' + DEN_L[i] + '</b><small>' + (i < 4 ? '札' : '玉') + '</small></span>' +
+    '<div class="den-in"><button type="button" data-dstep="' + i + '" data-d="-1" aria-label="' + DEN_L[i] + 'を1枚減らす">' + MINUS_SVG + '</button>' +
+    '<input type="number" inputmode="numeric" min="0" max="99999" step="1" data-den="' + i + '" placeholder="0" enterkeyhint="' + (i < DEN.length - 1 ? 'next' : 'done') + '" aria-label="' + DEN_L[i] + 'の枚数">' +
+    '<button type="button" data-dstep="' + i + '" data-d="1" aria-label="' + DEN_L[i] + 'を1枚増やす">' + PLUS_SVG + '</button></div>' +
+    '<span class="den-x">枚</span><b class="den-sub num zero" id="denSub' + i + '">¥0</b></li>').join('');
+}
+function regForm() {
+  return { counts: DEN.map((v, i) => $('[data-den="' + i + '"]').value.trim()), staff: $('#regStaff').value.trim(), float: $('#regFloat').value.trim(),
+    nextFloat: $('#regNext').value.trim(), memo: $('#regMemo').value.trim() };
+}
+function regFill(f) {
+  regBuild();
+  const v = x => x === '' || x == null ? '' : String(x);
+  DEN.forEach((d, i) => { const n = f.counts ? f.counts[i] : ''; $('[data-den="' + i + '"]').value = n === '' || n == null || Number(n) === 0 ? '' : String(n); });
+  $('#regStaff').value = f.staff || ''; $('#regFloat').value = v(f.float);
+  $('#regNext').value = v(f.nextFloat); $('#regMemo').value = f.memo || '';
+}
+// 店頭払いの売上（受け渡し済み）と、うちカード・QR。サーバーの regCash_ と同じ考え方
+function regCashFrom(list) {
+  const c = { store: 0, storeCount: 0, card: 0, cardCount: 0, qr: 0, qrCount: 0, pending: 0, pendingCount: 0, online: 0, onlineCount: 0 };
+  list.forEach(o => {
+    if (o.status === ST.CANCEL) return;
+    if (o.payMethod === '店頭払い') {
+      if (o.status !== ST.DONE) { c.pending += o.total; c.pendingCount++; return; }
+      c.store += o.total; c.storeCount++;
+      if (o.storePay === 'カード') { c.card += o.total; c.cardCount++; } else if (o.storePay === 'QR・電子マネー') { c.qr += o.total; c.qrCount++; }
+    } else if (o.payState === PS.PAID) { c.online += o.total; c.onlineCount++; }
+  });
+  return c;
+}
+// 表示中の日の注文（20秒ごとに更新）から店頭払いの売上を出す。保存のときはサーバーが同じ考え方で計算し直す
+function regStore() {
+  if (S.ordersDate === R.date && S.viewDate === R.date) {
+    return regCashFrom(S.orders);
+  }
+  return R.data && R.data.cash ? R.data.cash : null;
+}
+function regCalc() {
+  if (!R.built) return;
+  const f = regForm(), counts = f.counts.map(regInt);
+  const cash = counts.reduce((t, n, i) => t + n * DEN[i], 0);
+  counts.forEach((n, i) => { const el = $('#denSub' + i); el.textContent = yen(n * DEN[i]); el.classList.toggle('zero', !n); });
+  const c = regStore(), store = c ? c.store : 0;
+  const float = regInt(f.float), cashless = c ? (c.card || 0) + (c.qr || 0) : 0, next = regInt(f.nextFloat);
+  const sales = Math.max(0, store - cashless), expected = float + sales, diff = cash - expected, collect = cash - next, counted = cash > 0;
+  $('#regCash').textContent = yen(cash); $('#regCash2').textContent = yen(cash);
+  $('#regStore').textContent = c ? yen(store) : '—';
+  $('#regStoreNote').textContent = c ? '受け渡し済みの注文 ' + c.storeCount + '件' : '読み込んでいます…';
+  const minus = v => v ? '−' + yen(v) : yen(0);
+  $('#regCard').textContent = c ? minus(c.card || 0) : '—'; $('#regCardNote').textContent = c ? (c.cardCount || 0) + '件' : '';
+  $('#regQr').textContent = c ? minus(c.qr || 0) : '—'; $('#regQrNote').textContent = c ? (c.qrCount || 0) + '件' : '';
+  $('#regSales').textContent = yen(sales); $('#regExpected').textContent = yen(expected);
+  $('#regDiff').className = 'rs-diff' + (!counted ? '' : diff === 0 ? ' ok' : diff > 0 ? ' over' : ' short');
+  $('#regDiffV').textContent = counted ? signYen(diff) : '—';
+  $('#regDiffT').textContent = !counted ? 'お金を数えると出ます' : diff === 0 ? 'ぴったり' : diff > 0 ? '多い' : '足りない';
+  $('#regCollect').textContent = !counted ? '—' : collect >= 0 ? yen(collect) : '−' + yen(-collect) + '（足りない）';
+  const w = $('#regWarn');
+  w.hidden = !(c && c.pendingCount);
+  if (c && c.pendingCount) w.textContent = 'まだ受け渡していない店頭払いの注文が ' + c.pendingCount + '件（' + yen(c.pending) + '）あり、売上に入っていません。お会計が済んでいるなら、注文タブで「受け渡し済み」にしてください。';
+  $('#regOnline').textContent = c && c.onlineCount ? 'オンライン決済 ' + yen(c.online) + '（' + c.onlineCount + '件）は、レジには入りません。' : '';
+  renderRegState();
+}
+function renderRegState() {
+  const el = $('#regState'), rec = R.data && R.data.record, b = $('#regSave');
+  b.disabled = R.saving || !R.data;
+  b.textContent = R.saving ? '保存しています…' : rec ? '上書き保存する' : '保存する';
+  el.className = '';
+  if (R.err && !R.data) el.textContent = R.err;
+  else if (!R.data) el.textContent = '読み込んでいます…';
+  else if (rec && !R.dirty) { el.className = 'saved'; el.textContent = '保存済み（' + md(jstDateOf(rec.savedAt)) + ' ' + hmOf(rec.savedAt) + '・' + rec.staff + '）'; }
+  else if (rec) { el.className = 'dirty'; el.textContent = '変更があります。「上書き保存する」で保存し直します'; }
+  else el.textContent = R.dirty ? 'まだ保存していません（入れた数はこの端末に残っています）' : 'まだ保存していません';
+}
+function renderRegister() {
+  regBuild();
+  const ds = R.date || S.viewDate || S.today, d = R.data;
+  $('#regDay').textContent = ds ? md(ds) : '';
+  $('#regView').classList.toggle('loading', R.loading);
+  $('#regStaffList').innerHTML = (d && d.staff || []).map(n => '<option value="' + esc(n) + '"></option>').join('');
+  $('#regFloatNote').textContent = d && d.prevDate ? md(d.prevDate) + 'の「翌日準備金」' + (d.prevFloat != null ? ' ' + yen(d.prevFloat) : '') : '前の日の「翌日準備金」が入ります';
+  const h = d && d.history || [];
+  $('#regHist').innerHTML = !d ? '<tbody><tr><td class="reg-msg">' + esc(R.err || '読み込んでいます…') + '</td></tr></tbody>' : !h.length ? '<tbody><tr><td class="reg-msg">まだレジ締めの記録はありません</td></tr></tbody>' :
+    '<thead><tr><th>日付</th><th>担当者</th><th>現金売上</th><th>過不足</th><th>翌日準備金</th><th>回収額</th><th>メモ</th></tr></thead><tbody>' +
+    h.map(r => '<tr data-rdate="' + esc(r.date) + '"' + (r.date === ds ? ' class="on"' : '') + '><td class="strong">' + md(r.date) + '</td><td>' + esc(r.staff) + '</td><td>' + yen(r.sales) + '</td>' +
+      '<td class="' + (r.diff === 0 ? 'ok' : r.diff > 0 ? 'over' : 'short') + '">' + (r.diff === 0 ? 'ぴったり' : signYen(r.diff)) + '</td><td>' + yen(r.nextFloat) + '</td><td>' + yen(r.collect) + '</td><td class="memo">' + esc(r.memo) + '</td></tr>').join('') + '</tbody>';
+  regCalc();
+}
+function regLoadForm() {
+  const d = R.data, rec = d.record, draft = store.get(regDraftKey(R.date), null);
+  if (draft && draft.counts && (!rec || (draft.at || 0) > rec.savedAt)) { regFill(draft); R.dirty = true; return; }
+  R.dirty = false;
+  if (rec) regFill({ counts: rec.counts, staff: rec.staff, float: rec.float, nextFloat: rec.nextFloat, memo: rec.memo });
+  else regFill({ counts: [], staff: store.get(K_REGSTAFF, '') || '', float: d.prevFloat != null ? d.prevFloat : '', nextFloat: d.prevFloat != null ? d.prevFloat : '', memo: '' });
+}
+async function loadRegister() {
+  if (!S.started || S.view !== 'register') return;
+  const ds = S.viewDate || S.today; if (!ds) return;
+  const gen = ++R.gen;
+  if (R.date !== ds) { R.date = ds; R.data = null; R.dirty = false; R.err = ''; regFill({ counts: [] }); }
+  R.loading = true; renderRegister();
+  try {
+    const d = await apiGet({ action: 'register', key: S.key, date: ds });
+    if (gen !== R.gen) return;
+    if (d && (d.code === 'badkey' || d.code === 'nokey')) { showStart(d.error); return; }
+    if (!d || !d.ok || !Array.isArray(d.denoms)) { if (!R.data) R.err = d && d.ok ? OLD_GAS : (d && d.error) || '読み込めませんでした'; }
+    else { const first = !R.data; R.data = d; R.err = ''; if (first || !R.dirty) regLoadForm(); }
+  } catch (e) { if (gen === R.gen && !R.data) R.err = 'レジ締めを読み込めませんでした。通信を確かめて、もう一度開いてください'; }
+  finally { if (gen === R.gen) { R.loading = false; renderRegister(); } }
+}
+function regInput() {
+  if (!R.date) return;
+  R.dirty = true;
+  store.set(regDraftKey(R.date), Object.assign(regForm(), { at: Date.now() }));
+  regCalc();
+}
+async function regSave() {
+  if (R.saving || !R.date) return;
+  const f = regForm();
+  if (!f.staff) { toast('担当者を入れてください', null, true); $('#regStaff').focus(); return; }
+  const bad = f.counts.findIndex(x => x !== '' && !/^\d+$/.test(x));
+  if (bad >= 0) { toast(DEN_L[bad] + 'の枚数を確かめてください', null, true); $('[data-den="' + bad + '"]').focus(); return; }
+  R.saving = true; renderRegState();
+  try {
+    const d = await apiPost(Object.assign({ action: 'register', key: S.key, date: R.date }, f));
+    if (!d || !d.ok) {
+      if (d && (d.code === 'badkey' || d.code === 'nokey')) { showStart(d.error); return; }
+      throw new Error(d && d.error === '不明なリクエストです' ? OLD_GAS : (d && d.error) || '保存できませんでした');
+    }
+    R.data = d; R.err = ''; store.del(regDraftKey(R.date)); store.set(K_REGSTAFF, f.staff);
+    regLoadForm(); renderRegister();
+    const r = d.record;
+    toast('レジ締めを保存しました（' + (r.diff === 0 ? '過不足なし' : '過不足 ' + signYen(r.diff)) + '）');
+  } catch (err) {
+    toast((err && err.name !== 'TypeError' && err.name !== 'AbortError' && err.message) || '通信できませんでした。もう一度「保存する」を押してください', null, true);
+  } finally { R.saving = false; renderRegState(); }
+}
+async function regClear() {
+  if (regForm().counts.every(x => !x)) return;
+  if (!(await confirmBox('枚数を全部消しますか？', '担当者・準備金などはそのまま残ります。', '消す'))) return;
+  DEN.forEach((v, i) => { $('[data-den="' + i + '"]').value = ''; });
+  regInput();
 }
 function confirmBox(title, text, yes, kind) {
   return new Promise(res => {
@@ -2571,7 +2907,7 @@ const Demo = (function () {
   const NAMES = ['堀切 花子', '葛飾 太郎', '菖蒲 さくら', '金井 健', '小菅 美咲', '青戸 翔', '四つ木 優子', '立石 大輔'];
   let orders = null, seq = 0;
   const RID = ['B04', 'B02', 'B01', 'B06', 'B05', 'B03', 'B07']; // 本番のメニューと同じID（写真が合うように）
-  const demoRid = {};
+  const demoRid = {}, regRecs = {};
   const ctl = { paused: false, cutToday: false, closedToday: false, items: null };
   const stockSet = {}; // { date: { id: { cap, setLeft, setAt } } }
   const demoDays = { open: {}, closed: {} };
@@ -2683,8 +3019,22 @@ const Demo = (function () {
   const wait = v => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(v))), 250));
   function menuData() {
     if (!dm) dm = { ok: true, items: MENU.map((m, i) => ({ id: RID[i], category: 'お弁当', name: m[0], desc: '', price: m[1], image: '', options: [{ name: 'ご飯大盛り', price: 100 }, { name: '十穀米に変更', price: 100 }], dailyLimit: 0, soldOut: false, visible: true, order: i + 1, badges: i === 4 ? ['人気No.1'] : [], cost: i === 0 ? 365 : null })),
-      optionCosts: [{ name: 'ご飯大盛り', cost: 32 }, { name: '十穀米に変更', cost: null }] };
+      optionCosts: [{ name: 'ご飯大盛り', cost: 32 }, { name: '十穀米に変更', cost: null }], palette: ITEM_PALETTE };
+    dm.items.forEach((m, i) => { m.color = m.color || ''; m.autoColor = ITEM_PALETTE[i % ITEM_PALETTE.length]; });
     return dm;
+  }
+  function demoColors() {
+    const out = { byId: {}, byName: {} };
+    menuData().items.forEach((m, i) => { const c = m.color || ITEM_PALETTE[i % ITEM_PALETTE.length]; out.byId[m.id] = c; out.byName[m.name] = c; });
+    return out;
+  }
+  function regCashOf(ds) { return regCashFrom((orders || []).filter(o => o.date === ds)); }
+  function regPayload(ds) {
+    const rows = Object.keys(regRecs).sort().reverse().map(k => regRecs[k]);
+    const prev = rows.find(r => r.date < ds), staff = [];
+    rows.forEach(r => { if (staff.indexOf(r.staff) < 0) staff.push(r.staff); });
+    return JSON.parse(JSON.stringify({ ok: true, date: ds, record: regRecs[ds] || null, prevFloat: prev ? prev.nextFloat : 30000, prevDate: prev ? prev.date : addDays(ds, -1),
+      cash: regCashOf(ds), denoms: DEN, staff: staff.length ? staff : ['加藤'], history: rows.slice(0, 14) }));
   }
   function promoData() {
     if (!dp) dp = { ok: true, today: jstNow().date, pageUrl: 'https://ikushika.github.io/horikiri/', lineUrl: 'https://lin.ee/5upn3PO',
@@ -2697,7 +3047,7 @@ const Demo = (function () {
     if (b.op === 'save') {
       const it = b.item; let m = d.items.find(x => x.id === it.id);
       if (!m) { m = { id: 'B' + String(d.items.length + 1).padStart(2, '0'), image: '', soldOut: false, order: d.items.length + 1 }; d.items.push(m); }
-      Object.assign(m, { category: it.category || 'お弁当', name: it.name, desc: it.desc, price: it.price, options: it.options, dailyLimit: it.dailyLimit, visible: it.visible, badges: String(it.badges || '').split(/[,、]/).map(x => x.trim()).filter(Boolean).slice(0, 2), cost: it.cost === '' || it.cost == null ? null : Number(it.cost) });
+      Object.assign(m, { color: it.color || '', category: it.category || 'お弁当', name: it.name, desc: it.desc, price: it.price, options: it.options, dailyLimit: it.dailyLimit, visible: it.visible, badges: String(it.badges || '').split(/[,、]/).map(x => x.trim()).filter(Boolean).slice(0, 2), cost: it.cost === '' || it.cost == null ? null : Number(it.cost) });
       d.items.forEach(x => x.options.forEach(o => { if (!d.optionCosts.some(c => c.name === o.name)) d.optionCosts.push({ name: o.name, cost: null }); }));
       return wait(Object.assign({}, d, { saved: m.id }));
     }
@@ -2732,8 +3082,9 @@ const Demo = (function () {
     promo: () => wait(promoData()),
     get(p) {
       if (!orders) init();
+      if (p.action === 'register') return wait(regPayload(p.date || jstNow().date));
       const today = jstNow().date, date = p.date || today;
-      const d = { ok: true, now: Date.now(), today: today, date: date, days: {}, recent: [], orders: orders.filter(o => o.date === date).sort((a, b) => (a.time + a.id).localeCompare(b.time + b.id)), controls: controls(today), stock: stock(date, today) };
+      const d = { ok: true, now: Date.now(), today: today, date: date, days: {}, recent: [], orders: orders.filter(o => o.date === date).sort((a, b) => (a.time + a.id).localeCompare(b.time + b.id)), controls: controls(today), stock: stock(date, today), colors: demoColors() };
       orders.forEach(o => {
         if (o.created > Date.now() - 48 * 3600000) d.recent.push(o);
         if (o.date >= today && isValid(o)) d.days[o.date] = (d.days[o.date] || 0) + 1;
@@ -2742,6 +3093,14 @@ const Demo = (function () {
     },
     post(b) {
       if (b.action === 'menu') return menuPost(b);
+      if (b.action === 'register') {
+        if (!orders) init();
+        if (!String(b.staff || '').trim()) return Promise.resolve({ ok: false, error: '担当者を入れてください' });
+        const counts = DEN.map((v, i) => Number((b.counts || [])[i]) || 0), n = x => Number(x) || 0;
+        const cash = counts.reduce((t, k, i) => t + k * DEN[i], 0), c = regCashOf(b.date), cl = c.card + c.qr, sales = Math.max(0, c.store - cl), expected = n(b.float) + sales;
+        regRecs[b.date] = { date: b.date, savedAt: Date.now(), staff: String(b.staff).trim(), counts: counts, cash: cash, float: n(b.float), sales: sales, cashless: cl, expected: expected, diff: cash - expected, nextFloat: n(b.nextFloat), collect: cash - n(b.nextFloat), memo: b.memo || '' };
+        return wait(Object.assign(regPayload(b.date), { saved: true }));
+      }
       if (b.action === 'coupon' || b.action === 'banner') return promoPost(b);
       if (b.action === 'upload') {
         if (b.kind === 'menu') { const m = menuData().items.find(x => x.id === b.id); if (m) m.image = b.data; }
@@ -2806,14 +3165,19 @@ const Demo = (function () {
         const text = ls.map(l => l.name + (l.options.length ? '（' + l.options.join('・') + '）' : '') + ' ×' + l.qty);
         const o = { id: t.date.slice(5).replace('-', '') + '-' + String(seq).padStart(3, '0'), created: Date.now(), date: t.date, time: b.time && b.time !== 'now' ? b.time : t.hm,
           name: String(c.name || '').trim(), phone: c.phone || '', itemsText: text.join(' / '), qty: ls.reduce((s2, l) => s2 + l.qty, 0), total: sub - discount,
-          payMethod: '店頭払い', payState: PS.UNPAID, status: b.handed ? ST.DONE : ST.NEW, chopsticks: c.chopsticks || '必要', note: c.note || '', source: 'store', coupon: code, discount: discount, lines: ls };
+          payMethod: '店頭払い', payState: PS.UNPAID, status: b.handed ? ST.DONE : ST.NEW, chopsticks: c.chopsticks || '必要', note: c.note || '', source: 'store', coupon: code, discount: discount, lines: ls, storePay: b.payType || '現金' };
         orders.push(o);
-        const res = { ok: true, order: { id: o.id, no: seq, date: o.date, time: o.time, name: o.name, phone: o.phone, qty: o.qty, subtotal: sub, discount: discount, total: o.total, itemsText: text.join('\n'), status: o.status } };
+        const res = { ok: true, order: { id: o.id, no: seq, date: o.date, time: o.time, name: o.name, phone: o.phone, qty: o.qty, subtotal: sub, discount: discount, total: o.total, itemsText: text.join('\n'), status: o.status, storePay: o.storePay } };
         if (b.rid) demoRid[b.rid] = res;
         return wait(res);
       }
       const o = (orders || []).find(x => x.id === b.order);
       if (!o) return Promise.resolve({ ok: false, error: '注文が見つかりません' });
+      if (b.action === 'paytype') {
+        if (o.payMethod !== '店頭払い') return Promise.resolve({ ok: false, error: '店頭払いの注文ではありません' });
+        if (STORE_PAY.indexOf(b.payType) < 0) return Promise.resolve({ ok: false, error: 'お支払いの方法が正しくありません' });
+        o.storePay = b.payType; return wait({ ok: true, order: o.id, payType: o.storePay });
+      }
       if (b.action === 'made') {
         const n = (o.lines || []).length, op = b.line != null ? { line: Number(b.line), checked: !!b.checked } : { made: !!b.made };
         if (op.line != null && !(op.line >= 0 && op.line < n)) return Promise.resolve({ ok: false, error: '商品が見つかりません' });
@@ -2865,6 +3229,8 @@ function bind() {
     const l = e.target.closest('input[data-mline]'); if (l) sendMade(l.dataset.id, { line: Number(l.dataset.mline), checked: l.checked });
   });
   $('#list').addEventListener('click', async e => {
+    const pt = e.target.closest('[data-ptype]'); if (pt) { S.ptOpen = S.ptOpen === pt.dataset.ptype ? '' : pt.dataset.ptype; renderList(); return; }
+    const ps = e.target.closest('[data-pset]'); if (ps) { sendPayType(ps.dataset.id, ps.dataset.pset); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const id = b.dataset.id, o = S.orders.find(x => x.id === id); if (!o) return;
     if (b.dataset.act === 'done') setStatus(id, ST.DONE);
@@ -2877,6 +3243,24 @@ function bind() {
   });
   $('#alOk').onclick = ack;
   $('#walkBtn').onclick = openWalk;
+  regBuild();
+  $('#regDen').addEventListener('click', e => {
+    const b = e.target.closest('[data-dstep]'); if (!b) return;
+    const inp = $('[data-den="' + b.dataset.dstep + '"]'), n = Math.max(0, Math.min(99999, regInt(inp.value) + Number(b.dataset.d)));
+    inp.value = n ? String(n) : '';
+    regInput();
+  });
+  $('#regDen').addEventListener('keydown', e => {
+    const inp = e.target.closest('[data-den]'); if (!inp || e.key !== 'Enter') return;
+    e.preventDefault();
+    const i = Number(inp.dataset.den), nx = i < DEN.length - 1 ? $('[data-den="' + (i + 1) + '"]') : $('#regStaff');
+    nx.focus(); if (nx.select) nx.select();
+  });
+  ['#regDen', '#regStaff', '#regFloat', '#regNext', '#regMemo'].forEach(x => $(x).addEventListener('input', regInput));
+  $('#regSave').onclick = regSave;
+  $('#regClear').onclick = regClear;
+  $('#regHist').addEventListener('click', e => { const tr = e.target.closest('[data-rdate]'); if (tr && tr.dataset.rdate !== R.date) goDate(tr.dataset.rdate); });
+  $('#meColor').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (!b || !ME) return; ME.color = b.dataset.col; renderSwatches(); });
   $('#wkMenu').addEventListener('click', e => { const b = e.target.closest('[data-wadd]'); if (b) wkAdd(b.dataset.wadd); });
   $('#wkLines').addEventListener('click', e => {
     const s = e.target.closest('[data-wstep]'); if (s) { wkStep(Number(s.dataset.wstep), Number(s.dataset.d)); return; }
@@ -2889,6 +3273,7 @@ function bind() {
     walkDirty(); renderWalk();
   });
   $('#wkChop').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { W.chop = b.dataset.c; walkDirty(); renderWalk(); } });
+  $('#wkPay').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { W.pay = b.dataset.p; walkDirty(); renderWalk(); } });
   $('#wkHanded').addEventListener('change', () => { walkDirty(); renderWalk(); });
   ['#wkName', '#wkPhone', '#wkCoupon', '#wkNote'].forEach(x => $(x).addEventListener('input', walkDirty));
   $('#wkTime').addEventListener('change', walkDirty);

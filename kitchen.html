@@ -111,6 +111,9 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 
 .card{background:var(--card);border-radius:var(--r);border:1.5px solid var(--line);padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px;position:relative;transition:opacity .2s,border-color .2s}
+.card.unpaid{background:#FFF6DF} /* まだお会計していない店頭払い（作成済みの灰色が優先） */
+.card.unpaid .pay.store{background:#FFE3A1;color:#5A3F00}
+.card.unpaid .c-note{background:#FFFDF6;border:1px solid #F1DFAE}
 .card.late{border-color:var(--red);box-shadow:0 0 0 3px var(--red-weak)}
 .card.soon,.card.wait{border-color:var(--orange)}
 .card.fresh{box-shadow:0 0 0 3px rgba(232,101,15,.35);animation:fresh 1.6s ease-in-out 3}
@@ -181,6 +184,9 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .btn:active{transform:scale(.98)}
 .btn[disabled]{opacity:.5;pointer-events:none}
 .btn.primary{flex:1;background:var(--ink);color:#fff}
+.btn.pay-go{flex:1;background:var(--green);color:#fff}
+.btn.pay-go small{font-size:13px;font-weight:700;opacity:.85}
+.btn.pay-go:active{background:#17703D}
 .btn.ghost{background:var(--bg);color:var(--sub);font-size:14px}
 .btn.line{flex:1;background:var(--card);border:1.5px solid var(--line)}
 .c-sub{font-size:12px;color:var(--mute)}
@@ -1720,7 +1726,8 @@ function card(o, now) {
   const ts = timeState(o, now), pending = o.payState === PS.PENDING || o.payState === PS.FAILED;
   const fresh = S.fresh[o.id] && Date.now() - S.fresh[o.id] < 15 * 60000 && o.status === ST.NEW;
   const canMake = !pending && o.status === ST.NEW, made = canMake && !!o.made;
-  const cls = ['card', o.status === ST.DONE ? 's-done' : o.status === ST.CANCEL ? 's-cancel' : pending ? 's-pending' : 's-new', ts, fresh ? 'fresh' : '', made ? 'made' : ''].join(' ');
+  const needPay = o.status === ST.NEW && !pending && o.payMethod === '店頭払い' && !storePaid(o); // まだお会計していない店頭払い
+  const cls = ['card', o.status === ST.DONE ? 's-done' : o.status === ST.CANCEL ? 's-cancel' : pending ? 's-pending' : 's-new', ts, fresh ? 'fresh' : '', made ? 'made' : '', needPay ? 'unpaid' : ''].join(' ');
   const tags = [];
   if (fresh) tags.push('<span class="tag new">NEW</span>');
   if (ts === 'late') tags.push('<span class="tag late">時間を過ぎています</span>');
@@ -1747,12 +1754,15 @@ function card(o, now) {
     pending ? '<span class="pay pending">' + esc(o.payState) + '</span>' : (sPaid ? '<span class="pay paid">お会計済み ' : '<span class="pay store">店頭でお会計 ') + yen(o.total) + '</span>' +
     (storeOrder ? '<button type="button" class="ptype' + (sp !== '現金' ? ' cl' : '') + (ptOpen ? ' open' : '') + '" data-ptype="' + esc(o.id) + '" aria-expanded="' + ptOpen + '" aria-label="お支払いの方法：' + esc(sp) + '（押すと変えられます）">' + esc(sp) + '<svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' : '');
   const ptSel = storeOrder && ptOpen ? '<div class="ptype-sel" role="group" aria-label="お支払いの方法">' + STORE_PAY.map(t => '<button type="button" data-pset="' + esc(t) + '" data-id="' + esc(o.id) + '"' + (sp === t ? ' class="on"' : '') + '>' + esc(t) + '</button>').join('') + '</div>' +
-    (o.status === ST.NEW ? '<div class="ptype-sel pp">' + (o.payState === PS.STORE_PAID ? '<button type="button" class="back" data-ppaid="0" data-id="' + esc(o.id) + '">未払いに戻す</button>' : '<button type="button" class="go" data-ppaid="1" data-id="' + esc(o.id) + '">お会計済みにする</button>') + '</div>' : '') : '';
+    (o.status === ST.NEW && o.payState === PS.STORE_PAID ? '<div class="ptype-sel pp"><button type="button" class="back" data-ppaid="0" data-id="' + esc(o.id) + '">未払いに戻す</button></div>' : '') : '';
   const tel = String(o.phone || '').replace(/[^\d+]/g, '');
   const busy = !!S.busy[o.id];
   let acts = '';
   if (!pending) {
-    if (o.status === ST.NEW) acts = '<button class="btn primary" data-act="done" data-id="' + esc(o.id) + '"' + (busy ? ' disabled' : '') + '><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>受け渡し済みにする</button><button class="btn ghost" data-act="cancel" data-id="' + esc(o.id) + '"' + (busy ? ' disabled' : '') + '>キャンセル</button>';
+    if (o.status === ST.NEW) acts = (needPay
+      ? '<button class="btn pay-go" data-act="paid" data-id="' + esc(o.id) + '"' + (busy || paidOps[o.id] ? ' disabled' : '') + '><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>支払い済みにする<small class="num">' + yen(o.total) + '</small></button>'
+      : '<button class="btn primary" data-act="done" data-id="' + esc(o.id) + '"' + (busy ? ' disabled' : '') + '><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>受け渡し済みにする</button>') +
+      '<button class="btn ghost" data-act="cancel" data-id="' + esc(o.id) + '"' + (busy ? ' disabled' : '') + '>キャンセル</button>';
     else acts = '<button class="btn line" data-act="undo" data-id="' + esc(o.id) + '"' + (busy ? ' disabled' : '') + '>' + (o.status === ST.DONE ? '受け渡し前に戻す' : 'キャンセルを取り消す') + '</button>';
   }
   return '<article class="' + cls + '" data-id="' + esc(o.id) + '">' +
@@ -1785,7 +1795,7 @@ async function sendPaid(id, paid) {
   if (err) {
     const cur = S.orders.find(x => x.id === id); if (cur) cur.payState = prev;
     toast((err.name !== 'TypeError' && err.name !== 'AbortError' && err.message) || '通信できませんでした。もう一度押してください', null, true);
-  } else toast('No.' + id + ' を' + (paid ? 'お会計済み' : '未払い') + 'にしました');
+  } else toast(paid ? 'No.' + id + ' を支払い済みにしました。お渡ししたら「受け渡し済みにする」を押してください' : 'No.' + id + ' を未払いに戻しました');
   render();
 }
 async function sendPayType(id, t) {
@@ -3111,7 +3121,7 @@ function showWalkDone(o, paid) {
   }).join('');
   $('#wdHint').textContent = done ? '売上に入りました。伝票を書くときは、この番号を書いてください。' :
     paid ? '売上に入りました。伝票にこの番号を書いてください。お渡しのときは「' + no + '番でお待ちのお客さま」とお呼びできます。注文一覧には「店頭 ' + no + '番」「お会計済み」で出ています。' :
-    '伝票にこの番号を書いてください。お渡しのときに ' + yen(o.total) + ' をいただきます。注文一覧には「店頭 ' + no + '番」「店頭でお会計」で出ています。お会計が済んだら、カードの払い方のボタンから「お会計済みにする」か「受け渡し済みにする」を押してください。';
+    '伝票にこの番号を書いてください。お渡しのときに ' + yen(o.total) + ' をいただきます。注文一覧には「店頭 ' + no + '番」「店頭でお会計」で出ています。お会計が済んだら、カードの「支払い済みにする」を押してください。';
   $('#walk .modal-box').scrollTop = 0;
   setTimeout(() => $('#wdNext').focus(), 30);
 }
@@ -3182,7 +3192,7 @@ function regCalc() {
   $('#regCollect').textContent = !counted ? '—' : collect >= 0 ? yen(collect) : '−' + yen(-collect) + '（足りない）';
   const w = $('#regWarn');
   w.hidden = !(c && c.pendingCount);
-  if (c && c.pendingCount) w.textContent = 'まだお会計していない店頭払いの注文が ' + c.pendingCount + '件（' + yen(c.pending) + '）あり、売上に入っていません。お会計が済んでいるなら、注文タブで「受け渡し済みにする」か、払い方のボタンから「お会計済みにする」を押してください。';
+  if (c && c.pendingCount) w.textContent = 'まだお会計していない店頭払いの注文が ' + c.pendingCount + '件（' + yen(c.pending) + '）あり、売上に入っていません。お会計が済んでいるなら、注文タブでその注文の「支払い済みにする」を押してください。';
   $('#regOnline').textContent = c && c.onlineCount ? 'オンライン決済 ' + yen(c.online) + '（' + c.onlineCount + '件）は、レジには入りません。' : '';
   renderRegState();
 }
@@ -3711,7 +3721,8 @@ function bind() {
     const ps = e.target.closest('[data-pset]'); if (ps) { sendPayType(ps.dataset.id, ps.dataset.pset); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const id = b.dataset.id, o = S.orders.find(x => x.id === id); if (!o) return;
-    if (b.dataset.act === 'done') setStatus(id, ST.DONE);
+    if (b.dataset.act === 'paid') sendPaid(id, true);
+    else if (b.dataset.act === 'done') setStatus(id, ST.DONE);
     else if (b.dataset.act === 'undo') setStatus(id, ST.NEW);
     else if (b.dataset.act === 'cancel') {
       const paid = o.payState === PS.PAID;

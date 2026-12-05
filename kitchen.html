@@ -170,6 +170,8 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .ptype-sel{display:flex;gap:6px;margin-top:8px}
 .ptype-sel button{flex:1;height:46px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:700;color:var(--ink)}
 .ptype-sel button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ptype-sel.pp button.go{background:var(--green);color:#fff;border-color:var(--green)}
+.ptype-sel.pp button.back{color:var(--sub)}
 .wk-pay button{height:44px;font-size:15px}
 .c-meta .chop.no{color:var(--ink);font-weight:700}
 .c-meta .cp{color:var(--sub);font-size:13px}
@@ -329,6 +331,14 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .fl input[type=tel]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink);outline:0}
 .wk-acts{position:sticky;bottom:0;background:#fff;margin:16px -22px 0;padding:12px 22px 18px;border-top:1px solid var(--line);z-index:1}
 .wk-acts .btn.primary{flex:2}
+.wk-acts .btn.two{flex-direction:column;gap:0;line-height:1.2;height:60px;padding:0 10px}
+.wk-acts .btn.two b{font-size:17px;font-weight:800}
+.wk-acts .btn.two small{font-size:12px;font-weight:700;opacity:.8}
+.wk-acts #wkCancel{flex:0 0 auto;min-width:78px}
+.wk-acts #wkUnpaid{flex:1.2}
+.wk-acts #wkSave.primary{flex:1.8;background:var(--green);color:#fff} /* 支払い済み＝カードの「お会計済み」と同じ緑 */
+.wk-acts #wkSave.primary:active{background:#17703D}
+@media (max-width:420px){.wk-acts #wkCancel{min-width:64px;padding:0 8px}.wk-acts .btn.two b{font-size:16px}}
 .wk-acts .btn.primary small{font-size:13px;font-weight:700;opacity:.8}
 @media (max-width:640px){.wk-acts{margin:16px -16px 0;padding:12px 16px 16px}.wk-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wd{text-align:center;padding:4px 0 0}
@@ -1277,7 +1287,7 @@ table.st.mini-t{min-width:480px}
         </div>
         <label class="fl"><span>備考<small>任意</small></span><input type="text" id="wkNote" maxlength="300" autocomplete="off"></label>
       </details>
-      <div class="modal-acts wk-acts"><button class="btn ghost" id="wkCancel" type="button">やめる</button><button class="btn primary" id="wkSave" type="button" disabled>登録する</button></div>
+      <div class="modal-acts wk-acts"><button class="btn ghost" id="wkCancel" type="button">やめる</button><button class="btn line two" id="wkUnpaid" type="button" disabled>未払い</button><button class="btn primary two" id="wkSave" type="button" disabled>支払い済み</button></div>
     </div>
     <div class="wd" id="wkDone" hidden>
       <div class="wd-ok"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span id="wdOk">登録しました</span></div>
@@ -1305,7 +1315,9 @@ const REPEAT_MS = 12000;
 const SOON_MIN = 30;
 
 const ST = { NEW: '新規', DONE: '受渡済', CANCEL: 'キャンセル' };
-const PS = { UNPAID: '未払い(店頭)', PENDING: '決済待ち', PAID: '決済済', FAILED: '未決済(期限切れ)' };
+const PS = { UNPAID: '未払い(店頭)', PENDING: '決済待ち', PAID: '決済済', FAILED: '未決済(期限切れ)', STORE_PAID: '支払済(店頭)' };
+// 店頭払いでお会計が済んでいるか（支払い済みで登録した・お会計済みにした・受け渡し済み）
+const storePaid = o => o.payMethod === '店頭払い' && (o.payState === PS.STORE_PAID || o.status === ST.DONE);
 const K_KEY = 'ikushika_kitchen_key' + (DEMO ? '_demo' : ''), K_SEEN = 'ikushika_kitchen_seen', K_SET = 'ikushika_kitchen_settings';
 
 const $ = s => document.querySelector(s);
@@ -1512,6 +1524,7 @@ function apply(d) {
     // 作成済みのチェックを送っている間は、押した直後の表示を保つ（20秒ごとの読み込みで戻らないように）
     if (madeOps[o.id]) { const cur = prevO.find(x => x.id === o.id); if (cur) { o.made = cur.made; o.madeLines = cur.madeLines; } }
     if (ptOps[o.id]) { const cur = prevO.find(x => x.id === o.id); if (cur) o.storePay = cur.storePay; }
+    if (paidOps[o.id]) { const cur = prevO.find(x => x.id === o.id); if (cur) o.payState = cur.payState; }
     return o;
   });
   S.ordersDate = d.date;
@@ -1729,10 +1742,12 @@ function card(o, now) {
   const nDone = made ? lines.length : doneL.length, prog = lineChk && !made && lines.length > 1 && nDone > 0 ? '<small class="prog num">' + nDone + '/' + lines.length + '</small>' : '';
   // 店頭払いは払い方（現金・カード・QR・電子マネー）を押して変えられる。未選択は現金として数える
   const sp = o.storePay || '現金', storeOrder = o.payMethod === '店頭払い' && o.status !== ST.CANCEL, ptOpen = S.ptOpen === o.id;
+  const sPaid = storePaid(o);
   const pay = o.payState === PS.PAID ? '<span class="pay paid">お支払い済み ' + yen(o.total) + '</span>' :
-    pending ? '<span class="pay pending">' + esc(o.payState) + '</span>' : '<span class="pay store">店頭でお会計 ' + yen(o.total) + '</span>' +
+    pending ? '<span class="pay pending">' + esc(o.payState) + '</span>' : (sPaid ? '<span class="pay paid">お会計済み ' : '<span class="pay store">店頭でお会計 ') + yen(o.total) + '</span>' +
     (storeOrder ? '<button type="button" class="ptype' + (sp !== '現金' ? ' cl' : '') + (ptOpen ? ' open' : '') + '" data-ptype="' + esc(o.id) + '" aria-expanded="' + ptOpen + '" aria-label="お支払いの方法：' + esc(sp) + '（押すと変えられます）">' + esc(sp) + '<svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' : '');
-  const ptSel = storeOrder && ptOpen ? '<div class="ptype-sel" role="group" aria-label="お支払いの方法">' + STORE_PAY.map(t => '<button type="button" data-pset="' + esc(t) + '" data-id="' + esc(o.id) + '"' + (sp === t ? ' class="on"' : '') + '>' + esc(t) + '</button>').join('') + '</div>' : '';
+  const ptSel = storeOrder && ptOpen ? '<div class="ptype-sel" role="group" aria-label="お支払いの方法">' + STORE_PAY.map(t => '<button type="button" data-pset="' + esc(t) + '" data-id="' + esc(o.id) + '"' + (sp === t ? ' class="on"' : '') + '>' + esc(t) + '</button>').join('') + '</div>' +
+    (o.status === ST.NEW ? '<div class="ptype-sel pp">' + (o.payState === PS.STORE_PAID ? '<button type="button" class="back" data-ppaid="0" data-id="' + esc(o.id) + '">未払いに戻す</button>' : '<button type="button" class="go" data-ppaid="1" data-id="' + esc(o.id) + '">お会計済みにする</button>') + '</div>' : '') : '';
   const tel = String(o.phone || '').replace(/[^\d+]/g, '');
   const busy = !!S.busy[o.id];
   let acts = '';
@@ -1754,6 +1769,25 @@ function card(o, now) {
 }
 const STORE_PAY = ['現金', 'カード', 'QR・電子マネー'];
 const ptOps = {}; // 払い方を送っている注文
+const paidOps = {}; // お会計済み／未払いを送っている注文
+async function sendPaid(id, paid) {
+  const o = S.orders.find(x => x.id === id); S.ptOpen = '';
+  if (!o) { render(); return; }
+  const prev = o.payState;
+  o.payState = paid ? PS.STORE_PAID : PS.UNPAID; paidOps[id] = (paidOps[id] || 0) + 1; render();
+  let err = null;
+  try {
+    const d = await apiPost({ action: 'paytype', key: S.key, order: id, paid: paid, payType: o.storePay || '現金' });
+    if (!d || !d.ok) throw new Error(d && d.error === '不明なリクエストです' ? OLD_GAS : (d && d.error) || '変更できませんでした');
+    if (!d.payState) throw new Error(OLD_GAS); // 古いCode.gsは「お会計済み」を受け取れない
+  } catch (e) { err = e; }
+  if (--paidOps[id] <= 0) delete paidOps[id];
+  if (err) {
+    const cur = S.orders.find(x => x.id === id); if (cur) cur.payState = prev;
+    toast((err.name !== 'TypeError' && err.name !== 'AbortError' && err.message) || '通信できませんでした。もう一度押してください', null, true);
+  } else toast('No.' + id + ' を' + (paid ? 'お会計済み' : '未払い') + 'にしました');
+  render();
+}
 async function sendPayType(id, t) {
   const o = S.orders.find(x => x.id === id); S.ptOpen = '';
   if (!o || (o.storePay || '現金') === t) { render(); return; }
@@ -2891,7 +2925,7 @@ async function sendMade(id, op) {
 }
 const setMade = (id, made) => sendMade(id, { made: made });
 /* ===== 店頭注文の入力（お店に買いに来たお客さま） ===== */
-const W = { lines: [], when: 'now', chop: '必要', pay: '現金', busy: false, rid: '', menu: null, menuErr: '' };
+const W = { lines: [], when: 'now', chop: '必要', pay: '現金', busy: false, paying: null, rid: '', menu: null, menuErr: '' };
 const PLUS_SVG = '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', MINUS_SVG = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>';
 // 送信ID：同じ内容で押し直したときは2重に登録しない。内容を変えたら新しいIDに
 function walkDirty() { W.rid = 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
@@ -3034,44 +3068,50 @@ function renderWalk() {
   document.querySelectorAll('#wkChop [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === W.chop));
   document.querySelectorAll('#wkPay [data-p]').forEach(b => { b.classList.toggle('on', b.dataset.p === W.pay); b.setAttribute('aria-pressed', b.dataset.p === W.pay); });
   const n = W.lines.reduce((t, l) => t + l.qty, 0);
+  const handedNow = W.when === 'now' && $('#wkHanded').checked;
   $('#wkSave').disabled = !n || W.busy || !W.menu;
-  $('#wkSave').innerHTML = W.busy ? '登録しています…' : n ? '登録する <small class="num">' + yen(wkTotal()) + '・' + n + '個</small>' : '商品を選んでください';
+  $('#wkUnpaid').disabled = !n || W.busy || !W.menu || handedNow;
+  $('#wkSave').innerHTML = W.busy && W.paying === true ? '<b>登録しています…</b>' : '<b>支払い済み</b><small class="num">' + (n ? yen(wkTotal()) + '・' + n + '個' : '商品を選んでください') + '</small>';
+  $('#wkUnpaid').innerHTML = W.busy && W.paying === false ? '<b>登録しています…</b>' : '<b>未払い</b><small>' + (handedNow ? 'お渡し済みは選べません' : 'あとでお会計') + '</small>';
+  $('#wkUnpaid').title = handedNow ? 'もうお渡ししたときは、支払い済みで登録します' : '受け取りのときにお会計する';
 }
-async function walkSave() {
+async function walkSave(paid) {
   const items = W.lines.filter(l => l.qty > 0).map(l => ({ id: l.id, options: l.opts.slice(), qty: l.qty }));
   if (!items.length || W.busy) return;
+  paid = paid !== false || (W.when === 'now' && $('#wkHanded').checked);
   const time = W.when === 'later' ? $('#wkTime').value : 'now';
   if (!time) { toast('受け取り時間を選んでください', null, true); return; }
   const phone = $('#wkPhone').value.replace(/[^\d]/g, '');
   if (phone && !/^0\d{9,10}$/.test(phone)) { $('#wkMore').open = true; $('#wkPhone').focus(); toast('電話番号を確かめてください（空欄でも登録できます）', null, true); return; }
-  W.busy = true; renderWalk();
+  W.busy = true; W.paying = paid; renderWalk();
   try {
-    const d = await apiPost({ action: 'walkin', key: S.key, rid: W.rid, items: items, time: time, handed: W.when === 'now' && $('#wkHanded').checked, payType: W.pay,
+    const d = await apiPost({ action: 'walkin', key: S.key, rid: W.rid, items: items, time: time, handed: W.when === 'now' && $('#wkHanded').checked, paid: paid, payType: W.pay,
       coupon: $('#wkCoupon').value.trim(), customer: { name: $('#wkName').value.trim(), phone: phone, chopsticks: W.chop, note: $('#wkNote').value.trim() } });
     if (!d || !d.ok) {
       if (d && (d.code === 'badkey' || d.code === 'nokey')) { closeWalk(); showStart(d.error); return; }
       if (d && /クーポン|電話番号/.test(d.error || '')) $('#wkMore').open = true;
       throw new Error(d && d.error === '不明なリクエストです' ? OLD_GAS : (d && d.error) || '登録できませんでした');
     }
-    showWalkDone(d.order);
+    showWalkDone(d.order, d.order.payState ? d.order.payState === PS.STORE_PAID : paid);
     if (S.viewDate !== S.today) goDate(S.today);
     else { S.gen++; S.loading = false; refresh(); }
   } catch (err) {
-    toast((err && err.name !== 'TypeError' && err.name !== 'AbortError' && err.message) || '通信できませんでした。もう一度「登録する」を押してください（2重には登録されません）', null, true);
-  } finally { W.busy = false; renderWalk(); }
+    toast((err && err.name !== 'TypeError' && err.name !== 'AbortError' && err.message) || '通信できませんでした。もう一度「' + (paid ? '支払い済み' : '未払い') + '」を押してください（2重には登録されません）', null, true);
+  } finally { W.busy = false; W.paying = null; renderWalk(); }
 }
-function showWalkDone(o) {
+function showWalkDone(o, paid) {
   const no = o.no || shortNo(o.id), done = o.status === ST.DONE;
   $('#wkForm').hidden = true; $('#wkDone').hidden = false;
-  $('#wdOk').textContent = done ? '受け渡し済みで登録しました' : '登録しました';
+  $('#wdOk').textContent = done ? '受け渡し済みで登録しました' : paid ? '支払い済みで登録しました' : '未払いで登録しました';
   $('#wdNo').textContent = no;
-  $('#wdId').textContent = 'No.' + o.id + '・' + o.time + ' 受け取り・' + yen(o.total) + '（' + o.qty + '個）' + (o.storePay ? '・' + o.storePay : '') + (o.discount ? '・クーポン −' + yen(o.discount) : '');
+  $('#wdId').textContent = 'No.' + o.id + '・' + o.time + ' 受け取り・' + yen(o.total) + '（' + o.qty + '個）' + (paid ? (o.storePay ? '・' + o.storePay : '') + '・お会計済み' : '・未払い') + (o.discount ? '・クーポン −' + yen(o.discount) : '');
   $('#wdItems').innerHTML = String(o.itemsText || '').split('\n').filter(Boolean).map(t => {
     const m = t.match(/^(.*) ×(\d+)$/);
     return '<li><span class="num">×' + esc(m ? m[2] : '') + '</span>' + esc(m ? m[1] : t) + '</li>';
   }).join('');
   $('#wdHint').textContent = done ? '売上に入りました。伝票を書くときは、この番号を書いてください。' :
-    '伝票にこの番号を書いてください。お渡しのときは「' + no + '番でお待ちのお客さま」とお呼びできます。注文一覧には「店頭 ' + no + '番」で出ています。';
+    paid ? '売上に入りました。伝票にこの番号を書いてください。お渡しのときは「' + no + '番でお待ちのお客さま」とお呼びできます。注文一覧には「店頭 ' + no + '番」「お会計済み」で出ています。' :
+    '伝票にこの番号を書いてください。お渡しのときに ' + yen(o.total) + ' をいただきます。注文一覧には「店頭 ' + no + '番」「店頭でお会計」で出ています。お会計が済んだら、カードの払い方のボタンから「お会計済みにする」か「受け渡し済みにする」を押してください。';
   $('#walk .modal-box').scrollTop = 0;
   setTimeout(() => $('#wdNext').focus(), 30);
 }
@@ -3107,7 +3147,7 @@ function regCashFrom(list) {
   list.forEach(o => {
     if (o.status === ST.CANCEL) return;
     if (o.payMethod === '店頭払い') {
-      if (o.status !== ST.DONE) { c.pending += o.total; c.pendingCount++; return; }
+      if (!storePaid(o)) { c.pending += o.total; c.pendingCount++; return; }
       c.store += o.total; c.storeCount++;
       if (o.storePay === 'カード') { c.card += o.total; c.cardCount++; } else if (o.storePay === 'QR・電子マネー') { c.qr += o.total; c.qrCount++; }
     } else if (o.payState === PS.PAID) { c.online += o.total; c.onlineCount++; }
@@ -3142,7 +3182,7 @@ function regCalc() {
   $('#regCollect').textContent = !counted ? '—' : collect >= 0 ? yen(collect) : '−' + yen(-collect) + '（足りない）';
   const w = $('#regWarn');
   w.hidden = !(c && c.pendingCount);
-  if (c && c.pendingCount) w.textContent = 'まだ受け渡していない店頭払いの注文が ' + c.pendingCount + '件（' + yen(c.pending) + '）あり、売上に入っていません。お会計が済んでいるなら、注文タブで「受け渡し済み」にしてください。';
+  if (c && c.pendingCount) w.textContent = 'まだお会計していない店頭払いの注文が ' + c.pendingCount + '件（' + yen(c.pending) + '）あり、売上に入っていません。お会計が済んでいるなら、注文タブで「受け渡し済みにする」か、払い方のボタンから「お会計済みにする」を押してください。';
   $('#regOnline').textContent = c && c.onlineCount ? 'オンライン決済 ' + yen(c.online) + '（' + c.onlineCount + '件）は、レジには入りません。' : '';
   renderRegState();
 }
@@ -3587,9 +3627,9 @@ const Demo = (function () {
         const text = ls.map(l => l.name + (l.options.length ? '（' + l.options.join('・') + '）' : '') + ' ×' + l.qty);
         const o = { id: t.date.slice(5).replace('-', '') + '-' + String(seq).padStart(3, '0'), created: Date.now(), date: t.date, time: b.time && b.time !== 'now' ? b.time : t.hm,
           name: String(c.name || '').trim(), phone: c.phone || '', itemsText: text.join(' / '), qty: ls.reduce((s2, l) => s2 + l.qty, 0), total: sub - discount,
-          payMethod: '店頭払い', payState: PS.UNPAID, status: b.handed ? ST.DONE : ST.NEW, chopsticks: c.chopsticks || '必要', note: c.note || '', source: 'store', coupon: code, discount: discount, lines: ls, storePay: b.payType || '現金' };
+          payMethod: '店頭払い', payState: b.paid === true || b.handed ? PS.STORE_PAID : PS.UNPAID, status: b.handed ? ST.DONE : ST.NEW, chopsticks: c.chopsticks || '必要', note: c.note || '', source: 'store', coupon: code, discount: discount, lines: ls, storePay: b.payType || '現金' };
         orders.push(o);
-        const res = { ok: true, order: { id: o.id, no: seq, date: o.date, time: o.time, name: o.name, phone: o.phone, qty: o.qty, subtotal: sub, discount: discount, total: o.total, itemsText: text.join('\n'), status: o.status, storePay: o.storePay } };
+        const res = { ok: true, order: { id: o.id, no: seq, date: o.date, time: o.time, name: o.name, phone: o.phone, qty: o.qty, subtotal: sub, discount: discount, total: o.total, itemsText: text.join('\n'), status: o.status, storePay: o.storePay, payState: o.payState } };
         if (b.rid) demoRid[b.rid] = res;
         return wait(res);
       }
@@ -3597,8 +3637,11 @@ const Demo = (function () {
       if (!o) return Promise.resolve({ ok: false, error: '注文が見つかりません' });
       if (b.action === 'paytype') {
         if (o.payMethod !== '店頭払い') return Promise.resolve({ ok: false, error: '店頭払いの注文ではありません' });
-        if (STORE_PAY.indexOf(b.payType) < 0) return Promise.resolve({ ok: false, error: 'お支払いの方法が正しくありません' });
-        o.storePay = b.payType; return wait({ ok: true, order: o.id, payType: o.storePay });
+        if (b.payType != null && STORE_PAY.indexOf(b.payType) < 0) return Promise.resolve({ ok: false, error: 'お支払いの方法が正しくありません' });
+        if (typeof b.paid === 'boolean' && o.status === ST.CANCEL) return Promise.resolve({ ok: false, error: 'キャンセルした注文です' });
+        if (b.payType != null) o.storePay = b.payType;
+        if (typeof b.paid === 'boolean') o.payState = b.paid ? PS.STORE_PAID : PS.UNPAID;
+        return wait({ ok: true, order: o.id, payType: o.storePay, payState: o.payState });
       }
       if (b.action === 'made') {
         const n = (o.lines || []).length, op = b.line != null ? { line: Number(b.line), checked: !!b.checked } : { made: !!b.made };
@@ -3664,6 +3707,7 @@ function bind() {
   });
   $('#list').addEventListener('click', async e => {
     const pt = e.target.closest('[data-ptype]'); if (pt) { S.ptOpen = S.ptOpen === pt.dataset.ptype ? '' : pt.dataset.ptype; renderList(); return; }
+    const pp = e.target.closest('[data-ppaid]'); if (pp) { sendPaid(pp.dataset.id, pp.dataset.ppaid === '1'); return; }
     const ps = e.target.closest('[data-pset]'); if (ps) { sendPayType(ps.dataset.id, ps.dataset.pset); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const id = b.dataset.id, o = S.orders.find(x => x.id === id); if (!o) return;
@@ -3718,7 +3762,8 @@ function bind() {
   $('#custSet').addEventListener('click', e => { if (e.target.id === 'custSet') $('#custSet').hidden = true; });
   $('#csYes').addEventListener('click', saveCustSet);
   $('#wkTime').addEventListener('change', walkDirty);
-  $('#wkSave').onclick = walkSave;
+  $('#wkSave').onclick = () => walkSave(true);
+  $('#wkUnpaid').onclick = () => walkSave(false);
   $('#wkCancel').onclick = closeWalkAsk;
   $('#wdClose').onclick = closeWalk;
   $('#wdNext').onclick = openWalk;

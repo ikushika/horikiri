@@ -230,6 +230,24 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .banner.cut{background:#FFE7D3;color:#8A3A06;border-bottom:1px solid #F6C9A6}
 .banner.cut button{background:#8A3A06;color:#fff}
 #confirm{z-index:75}
+#cfText{white-space:pre-line}
+/* 注文の修正 */
+.c-edit{margin-left:auto;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
+.made-chk ~ .c-edit{margin-left:0}
+.c-edit svg.i{width:17px;height:17px}
+.c-edit:active{background:var(--bg)}
+.tag.edited{background:#EDE7FB;color:#5B3FA8}
+.wk-lock{margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;color:var(--ink)}
+.wk-edwhen{display:flex;gap:8px;flex-wrap:wrap}
+.wk-edwhen input,.wk-edwhen select{height:48px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+.wk-edwhen input{flex:1;min-width:170px}
+.wk-edwhen select{flex:1;min-width:130px}
+.wk-hist{margin-top:14px;font-size:13px}
+.wk-hist summary{cursor:pointer;font-weight:700;color:var(--sub)}
+.wk-hist ul{margin:6px 0 0;padding-left:18px;line-height:1.7;color:var(--ink)}
+.wl.lock .wl-step b{min-width:auto}
+.wk-acts #wkEditSave{flex:2}
+.walk-box.editing .wk-day{color:#5B3FA8;background:#EDE7FB}
 .modal:not([hidden]) ~ .toast{bottom:auto;top:calc(16px + var(--safe-t));transform:translate(-50%,-20px)}
 .modal:not([hidden]) ~ .toast.show{transform:translate(-50%,0)}
 .ctrl .modal-box{max-width:620px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -1160,7 +1178,7 @@ table.st.mini-t{min-width:480px}
 <div class="modal sheet prn" id="prnSet" hidden>
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="prnTitle">
     <h3 id="prnTitle">キッチンプリンター</h3>
-    <p class="lead">エプソン TM-m30III など、ePOS-Print に対応したレシートプリンターに注文の伝票を印刷します。この設定はこの端末だけのものです。お店のタブレット1台だけでオンにしてください（2台でオンにすると2枚出ます）。</p>
+    <p class="lead">エプソン TM-m30II など、ePOS-Print に対応したレシートプリンターに注文の伝票を印刷します。この設定はこの端末だけのものです。お店のタブレット1台だけでオンにしてください（2台でオンにすると2枚出ます）。</p>
     <div class="set-row"><div><b>この端末で印刷する</b><small id="prnState">オフ</small></div><button class="sw" id="prnOn" type="button" aria-label="この端末で印刷する"></button></div>
     <label class="fl"><span>プリンターのIPアドレス<small>プリンターの電源を入れると出る紙に書いてあります</small></span><input type="text" id="prnIp" inputmode="decimal" placeholder="例）192.168.0.50" autocomplete="off" spellcheck="false"></label>
     <div class="fl"><span>つなぎ方</span><div class="seg2" id="prnProto"><button type="button" data-v="https">HTTPS（iPad）</button><button type="button" data-v="http">HTTP（Android・パソコン）</button></div></div>
@@ -1325,7 +1343,8 @@ table.st.mini-t{min-width:480px}
   <div class="modal-box edit-box walk-box" role="dialog" aria-modal="true" aria-labelledby="wkTitle">
     <div id="wkForm">
       <div class="wk-head"><h3 id="wkTitle">店頭注文を入力</h3><span class="wk-day" id="wkDay"></span></div>
-      <p class="wk-lead">お店に買いに来たお客さまの注文です。お名前・電話番号はなくても登録できます。登録すると番号が出るので、伝票に書いてください。</p>
+      <p class="wk-lead" id="wkLead">お店に買いに来たお客さまの注文です。お名前・電話番号はなくても登録できます。登録すると番号が出るので、伝票に書いてください。</p>
+      <div class="wk-lock" id="wkLock" hidden></div>
       <h4 class="wk-h">商品<small>押すたびに1つ増えます</small></h4>
       <div class="wk-menu" id="wkMenu"></div>
       <h4 class="wk-h">注文内容<small>大盛りなどのオプションは、行ごとに押して付けます</small></h4>
@@ -1336,8 +1355,9 @@ table.st.mini-t{min-width:480px}
         <div class="seg2" id="wkWhen"><button type="button" data-w="now" class="on">今すぐ（この場で待つ）</button><button type="button" data-w="later">あとで取りに来る</button></div>
         <select id="wkTime" aria-label="受け取り時間" hidden></select>
       </div>
+      <div class="wk-edwhen" id="wkEdWhen" hidden><input type="date" id="wkDate" aria-label="受け取りの日"><select id="wkEdTime" aria-label="受け取り時間"></select></div>
       <label class="wk-handed" id="wkHandedRow"><input type="checkbox" id="wkHanded"><span class="box" aria-hidden="true"></span><span><b>もうお渡しした</b><small>作り置きをその場でお渡ししたとき。「受け渡し済み」で登録します</small></span></label>
-      <h4 class="wk-h">お支払い<small>レジ締めで現金売上を出すのに使います</small></h4>
+      <h4 class="wk-h" id="wkPayH">お支払い<small>レジ締めで現金売上を出すのに使います</small></h4>
       <div class="seg2 wk-pay" id="wkPay"><button type="button" data-p="現金" class="on">現金</button><button type="button" data-p="カード">カード</button><button type="button" data-p="QR・電子マネー">QR・電子マネー</button></div>
       <details class="wk-more" id="wkMore">
         <summary>お名前・電話番号・お箸・備考・クーポン<small>なくてもOK</small></summary>
@@ -1352,7 +1372,8 @@ table.st.mini-t{min-width:480px}
         </div>
         <label class="fl"><span>備考<small>任意</small></span><input type="text" id="wkNote" maxlength="300" autocomplete="off"></label>
       </details>
-      <div class="modal-acts wk-acts"><button class="btn ghost" id="wkCancel" type="button">やめる</button><button class="btn line two" id="wkUnpaid" type="button" disabled>未払い</button><button class="btn primary two" id="wkSave" type="button" disabled>支払い済み</button></div>
+      <details class="wk-hist" id="wkHist" hidden><summary>これまでの変更</summary><ul id="wkHistList"></ul></details>
+      <div class="modal-acts wk-acts"><button class="btn ghost" id="wkCancel" type="button">やめる</button><button class="btn line two" id="wkUnpaid" type="button" disabled>未払い</button><button class="btn primary two" id="wkSave" type="button" disabled>支払い済み</button><button class="btn primary two" id="wkEditSave" type="button" hidden>変更を保存</button></div>
     </div>
     <div class="wd" id="wkDone" hidden>
       <div class="wd-ok"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span id="wdOk">登録しました</span></div>
@@ -1614,7 +1635,7 @@ function goDate(ds) {
   if (S.view === 'register') loadRegister();
 }
 
-/* ===== キッチンプリンター（エプソン TM-m30III など・ePOS-Print） =====
+/* ===== キッチンプリンター（エプソン TM-m30II など・ePOS-Print） =====
  * ・この端末から、同じお店のネットワークのプリンターに直接送る（サーバーは通らない）
  * ・設定（IP・つなぎ方・店頭注文も・枚数）と「印刷済み」の記録は、この端末の中だけ
  * ・自動で印刷するのは「この端末で印刷する」をオンにした後に入った注文（夜の予約は、朝ダッシュボードを開いたときにまとめて）
@@ -1628,21 +1649,50 @@ const prnValidHost = h => /^(\d{1,3}\.){3}\d{1,3}(:\d{1,5})?$/.test(h) || /^[a-z
 const prnOn = () => !!(PR.cfg.on && prnValidHost(prnHost()));
 function prnSave() { if (!DEMO) store.set(K_PRN, PR.cfg); }
 function prnPrinted() { return DEMO ? PR.demoDone : (store.get(K_PRINTED, {}) || {}); }
-function prnMark(id) {
+/* 伝票の「状態」：n＝ふつう、p＝カード決済待ち、x＝キャンセル・決済されず。変更回数とあわせて「どの伝票を出したか」を覚える
+ *  ・状態か変更回数が変わったら、もう1枚出す（決済待ち→決済完了、注文変更、キャンセル）
+ *  ・キャンセルの伝票は、前に伝票を出した注文だけ（まだ出していない注文は、出しても作らないので出さない） */
+const prnKind = o => o.status === ST.CANCEL || o.payState === PS.FAILED ? 'x' : o.payState === PS.PENDING ? 'p' : 'n';
+const prnKey = o => prnKind(o) + ':' + (o.rev || 0);
+const prnKeysOf = v => v == null ? [] : typeof v === 'number' ? ['n:0'] : (v.k || []); // 前の版は印刷した時刻だけ
+const prnKeys = id => prnKeysOf(prnPrinted()[id]);
+function prnMark(id, key) {
   const p = prnPrinted(), lim = Date.now() - 14 * 864e5;
-  p[id] = Date.now();
-  Object.keys(p).forEach(k => { if (p[k] < lim) delete p[k]; });
+  const keys = prnKeysOf(p[id]);
+  if (key && keys.indexOf(key) < 0) keys.push(key);
+  p[id] = { k: keys, t: Date.now() };
+  Object.keys(p).forEach(k => { const t = typeof p[k] === 'number' ? p[k] : (p[k] && p[k].t) || 0; if (t < lim) delete p[k]; });
   if (!DEMO) store.set(K_PRINTED, p);
 }
 const prnUrl = () => (PR.cfg.https ? 'https://' : 'http://') + prnHost() + '/cgi-bin/epos/service.cgi?devid=local_printer&timeout=10000';
 
 /** 伝票の中身（行ごとの文字と飾り）。XML（プリンター）と見本（画面）の両方に使う */
-function slipModel(o, test) {
+function slipModel(o, test, why) {
   const today = S.today || jstNow().date, tm = addDays(today, 1);
   const L = [], add = (t, f) => L.push(Object.assign({ t: String(t) }, f || {}));
   const day = o.date === today ? '【今日】' : o.date === tm ? '【明日】' : o.date ? md(o.date) + ' ' : '';
   add('土鍋ご飯いくしか 堀切', { c: true });
   if (test) add('＊ テスト印刷 ＊', { c: true, em: true });
+  const kind = test ? 'n' : prnKind(o), rev = test ? 0 : o.rev || 0;
+  if (kind === 'x') {
+    add(o.status === ST.CANCEL ? ' キャンセル ' : ' 決済されず無効 ', { c: true, dw: true, dh: true, em: true, rev: true });
+    add('この注文は作りません', { c: true, dh: true, em: true });
+    add('前に出た伝票は捨ててください', { c: true });
+  } else if (kind === 'p') {
+    add(' カード決済待ち ', { c: true, dw: true, dh: true, em: true, rev: true });
+    add('まだ決済が済んでいません', { c: true, em: true });
+    add('済むと「決済完了」の伝票が出ます', { c: true });
+  } else if (why === 'paid') {
+    add(' カード決済完了 ', { c: true, dh: true, em: true, rev: true });
+    add('決済待ちだった注文です（こちらで作ります）', { c: true });
+  }
+  if (kind !== 'x' && rev > 0) {
+    add(' 注文変更（' + rev + '回目） ', { c: true, dh: true, em: true, rev: true });
+    add('前の伝票は捨てて、こちらで作ってください', { c: true });
+    const last = o.lastChange || String(o.history || '').split('\n').filter(Boolean).pop() || '', m = last.match(/^(\d\d\/\d\d \d\d:\d\d) (.*)$/);
+    if (last) { add('変更 ' + (m ? m[1] : ''), { em: true }); (m ? m[2] : last).split('、').forEach(x => add('・' + x)); }
+  }
+  if (kind !== 'n' || rev > 0 || why === 'paid') L.push({ hr: 1 });
   if (o.source === 'store') add(' 店頭 ' + (o.no || shortNo(o.id)) + '番 ', { c: true, dw: true, dh: true, em: true, rev: true });
   else add('No.' + o.id, { c: true, dw: true, dh: true, em: true });
   L.push({ gap: 1 });
@@ -1658,9 +1708,10 @@ function slipModel(o, test) {
     if (l.options && l.options.length) add('    └ ' + l.options.join('・'));
   });
   L.push({ hr: 1 });
+  if (kind === 'x') { add('合計 ' + yen(o.total || 0) + '（キャンセル）'); L.push({ hr: 1 }); add('受付 ' + (o.created ? md(jstDateOf(o.created)) + ' ' + hmOf(o.created) : '—') + (o.source ? '・' + srcLabel(o.source) : '')); return L; }
   add('合計 ' + yen(o.total || 0) + (o.qty ? '（' + o.qty + '点）' : '') + (o.discount ? '　クーポン −' + yen(o.discount) : ''), { em: true });
   const paidOnline = o.payState === PS.PAID, paidStore = o.payMethod === '店頭払い' && (o.payState === PS.STORE_PAID || o.status === ST.DONE);
-  add(paidOnline ? 'オンライン決済ずみ' : paidStore ? 'お会計済み' + (o.storePay ? '（' + o.storePay + '）' : '') : '店頭でお会計　' + yen(o.total || 0), { em: true, rev: !paidOnline && !paidStore });
+  add(o.payState === PS.PENDING ? 'カード決済待ち（まだ済んでいません）' : paidOnline ? 'オンライン決済ずみ' : paidStore ? 'お会計済み' + (o.storePay ? '（' + o.storePay + '）' : '') : '店頭でお会計　' + yen(o.total || 0), { em: true, rev: !paidOnline && !paidStore && o.payState !== PS.PENDING });
   add('お箸：' + (o.chopsticks || '—'), { em: o.chopsticks === '不要' });
   if (o.note) add('備考：' + o.note, { em: true });
   L.push({ hr: 1 });
@@ -1712,8 +1763,9 @@ async function prnSend(xml) {
 }
 function prnEnqueue(o, opt) {
   opt = opt || {};
-  if (!opt.test && PR.q.some(j => j.o.id === o.id)) { prnPump(); return; }
-  PR.q[opt.manual || opt.test ? 'unshift' : 'push']({ o: o, manual: !!opt.manual, test: !!opt.test });
+  const key = opt.test ? 'test' : prnKey(o);
+  if (!opt.test && !opt.manual && PR.q.some(j => j.o.id === o.id && j.key === key)) { prnPump(); return; }
+  PR.q[opt.manual || opt.test ? 'unshift' : 'push']({ o: o, key: key, why: opt.why || 'new', manual: !!opt.manual, test: !!opt.test });
   if (opt.manual || opt.test) { PR.err = ''; PR.retryAt = 0; }
   prnPump();
 }
@@ -1722,10 +1774,10 @@ async function prnPump() {
   PR.busy = true; renderPrn();
   while (PR.q.length) {
     const j = PR.q[0];
-    const r = await prnSend(slipXml(slipModel(j.o, j.test), j.test ? 1 : PR.cfg.copies));
+    const r = await prnSend(slipXml(slipModel(j.o, j.test, j.why), j.test ? 1 : PR.cfg.copies));
     if (r.ok) {
       PR.q.shift(); PR.err = ''; PR.lastOk = jstNow().hm;
-      if (!j.test) prnMark(j.o.id);
+      if (!j.test) prnMark(j.o.id, j.key);
       if (j.test) toast('テスト印刷を送りました。プリンターから出たか確かめてください');
       else if (j.manual) toast('No.' + j.o.id + ' の伝票を印刷しました');
     } else {
@@ -1736,15 +1788,18 @@ async function prnPump() {
   }
   PR.busy = false; renderPrn(); render();
 }
-/** 新しく入った注文（この端末で印刷をオンにした後のもの）を、まだなら印刷する */
+/** 新しく入った注文・変わった注文（この端末で印刷をオンにした後のもの）の伝票を出す */
 function prnAuto() {
   if (!prnOn()) { renderPrn(); return; }
-  const done = prnPrinted();
-  S.recent.filter(o => (o.created || 0) >= PR.cfg.since && !done[o.id] && o.status !== ST.CANCEL && o.payState !== PS.PENDING && o.payState !== PS.FAILED && (o.source !== 'store' || PR.cfg.walkin))
-    .sort((a, b) => a.created - b.created)
-    .forEach(o => { if (!PR.q.some(j => j.o.id === o.id)) PR.q.push({ o: o }); });
-  // キャンセルされた注文は印刷待ちから外す
-  PR.q = PR.q.filter(j => j.test || j.manual || !S.recent.some(r => r.id === j.o.id && r.status === ST.CANCEL));
+  const at = o => Math.max(o.created || 0, o.edited || 0);
+  S.recent.filter(o => at(o) >= PR.cfg.since && (o.source !== 'store' || PR.cfg.walkin)).sort((a, b) => at(a) - at(b)).forEach(o => {
+    const key = prnKey(o), kind = prnKind(o), keys = prnKeys(o.id);
+    PR.q = PR.q.filter(j => j.test || j.manual || j.o.id !== o.id || j.key === key); // 古い状態の印刷待ちは、新しい状態に置きかえる
+    if (keys.indexOf(key) >= 0 || PR.q.some(j => j.o.id === o.id && j.key === key)) return;
+    if (kind === 'x' && !keys.length) return;
+    const why = kind === 'x' ? 'cancel' : (o.rev || 0) > 0 && keys.length ? 'edit' : kind === 'n' && keys.some(k => k.charAt(0) === 'p') ? 'paid' : 'new';
+    PR.q.push({ o: o, key: key, why: why });
+  });
   prnPump();
 }
 function renderPrn() {
@@ -1767,7 +1822,7 @@ function renderPrn() {
   ['#prnTest', '#prnDay'].forEach(id => { $(id).disabled = !h || bad || PR.busy; });
   $('#prnHelp').innerHTML = DEMO ? 'デモでは、プリンターには送らず「見本」を表示します。' :
     (h && !bad ? '<a href="' + (PR.cfg.https ? 'https://' : 'http://') + esc(h) + '/" target="_blank" rel="noopener">プリンターの設定ページを開く</a>　' : '') +
-    (PR.cfg.https ? 'iPadでは、プリンターに入れた証明書をこの端末に入れておく必要があります（手順はマニュアル）。' : 'Chromeでは、最初の印刷で「ローカルネットワーク上のデバイスへの接続」を聞かれたら「許可」を押してください。');
+    (PR.cfg.https ? 'iPadでは、プリンター用に作った証明書をこの端末に入れ、「証明書信頼設定」でオンにしておく必要があります（手順は購入・設定ガイド）。' : 'Chromeでは、最初の印刷で「ローカルネットワーク上のデバイスへの接続」を聞かれたら「許可」を押してください。');
 }
 function openPrnSet() { $('#settings').hidden = true; $('#prnIp').value = PR.cfg.ip || ''; $('#prnSet').hidden = false; renderPrn(); }
 function prnSet(patch) {
@@ -1967,6 +2022,8 @@ function card(o, now) {
   if (o.status === ST.DONE) tags.push('<span class="tag done">受渡済</span>');
   if (o.status === ST.CANCEL) tags.push('<span class="tag cancel">キャンセル</span>');
   if (o.payState === PS.PENDING) tags.push('<span class="tag pending">決済待ち（未確定）</span>');
+  if (o.rev > 0) tags.push('<span class="tag edited" title="' + esc(o.history || '') + '">変更あり</span>');
+  const canEdit = o.status !== ST.CANCEL && o.payState !== PS.FAILED;
   const lines = o.lines && o.lines.length ? o.lines : [{ name: o.itemsText, options: [], qty: '' }];
   // 商品ごとのチェック（作成済みのカードは全部チェック済みに見せる）
   const lineChk = canMake && !!(o.lines && o.lines.length), doneL = o.madeLines || [];
@@ -1998,14 +2055,15 @@ function card(o, now) {
   }
   return '<article class="' + cls + '" data-id="' + esc(o.id) + '">' +
     '<div class="c-top"><span class="c-time num">' + esc(o.time) + '</span><span class="c-id">No.' + esc(o.id) + '</span>' + tags.join('') +
-    (canMake ? '<label class="made-chk"><input type="checkbox" data-made="' + esc(o.id) + '"' + (made ? ' checked' : '') + '><span class="box" aria-hidden="true"></span>作成済み' + prog + '</label>' : '') + '</div>' +
+    (canMake ? '<label class="made-chk"><input type="checkbox" data-made="' + esc(o.id) + '"' + (made ? ' checked' : '') + '><span class="box" aria-hidden="true"></span>作成済み' + prog + '</label>' : '') +
+    (canEdit ? '<button type="button" class="c-edit" data-edit="' + esc(o.id) + '" aria-label="No.' + esc(o.id) + ' の注文を修正">' + PEN_SVG + '修正</button>' : '') + '</div>' +
     '<div class="c-name">' + nameHtml(o) + custBadge(o) + (tel ? '<a class="c-tel" href="tel:' + esc(tel) + '">' + esc(o.phone) + '</a>' : '') + '</div>' +
     '<ul class="c-items">' + items + '</ul>' +
     '<div class="c-meta">' + pay + '<span class="chop' + (o.chopsticks === '不要' ? ' no' : '') + '">お箸 ' + esc(o.chopsticks || '必要') + '</span>' +
     (o.coupon ? '<span class="cp">クーポン ' + esc(o.coupon) + (o.discount ? '（−' + yen(o.discount) + '）' : '') + '</span>' : '') + '</div>' + ptSel +
     (o.note ? '<div class="c-note">備考：' + esc(o.note) + '</div>' : '') +
     (acts ? '<div class="c-acts">' + acts + '</div>' : '') +
-    '<div class="c-sub">受付 ' + (o.created ? esc(md(jstDateOf(o.created)) + ' ' + hmOf(o.created)) : '—') + (o.source ? '・' + esc(srcLabel(o.source)) : '') + custPrev(o) + (prnOn() && o.status !== ST.CANCEL ? '<button type="button" class="c-prn" data-print="' + esc(o.id) + '"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>' + (prnPrinted()[o.id] ? '印刷済み・もう一度' : '印刷') + '</button>' : '') + '</div>' +
+    '<div class="c-sub">受付 ' + (o.created ? esc(md(jstDateOf(o.created)) + ' ' + hmOf(o.created)) : '—') + (o.source ? '・' + esc(srcLabel(o.source)) : '') + custPrev(o) + (prnOn() ? '<button type="button" class="c-prn" data-print="' + esc(o.id) + '"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>' + (prnPrinted()[o.id] ? '印刷済み・もう一度' : '印刷') + '</button>' : '') + '</div>' +
     '</article>';
 }
 const STORE_PAY = ['現金', 'カード', 'QR・電子マネー'];
@@ -3166,11 +3224,25 @@ async function sendMade(id, op) {
 }
 const setMade = (id, made) => sendMade(id, { made: made });
 /* ===== 店頭注文の入力（お店に買いに来たお客さま） ===== */
-const W = { lines: [], when: 'now', chop: '必要', pay: '現金', busy: false, paying: null, rid: '', menu: null, menuErr: '' };
+const W = { lines: [], when: 'now', chop: '必要', pay: '現金', busy: false, paying: null, rid: '', menu: null, menuErr: '', edit: null };
+const PEN_SVG = '<svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+const lineKey = l => l.id + '|' + (l.opts || l.options || []).join('・');
+// 店頭注文の入力と、注文の修正で、見せる部分を切り替える
+function walkMode(edit) {
+  $('#walk .walk-box').classList.toggle('editing', !!edit);
+  ['#wkWhen', '#wkPayH', '#wkPay', '#wkUnpaid', '#wkSave'].forEach(x => { $(x).hidden = !!edit; });
+  ['#wkEdWhen', '#wkEditSave'].forEach(x => { $(x).hidden = !edit; });
+  if (edit) { $('#wkTime').hidden = true; $('#wkHandedRow').hidden = true; }
+  $('#wkTitle').textContent = edit ? '注文を修正' : '店頭注文を入力';
+  $('#wkLead').textContent = edit ? '変えたいところを直して「変更を保存」を押します。前からあるお弁当は注文したときの値段のまま、足したお弁当は今の値段で計算します。' :
+    'お店に買いに来たお客さまの注文です。お名前・電話番号はなくても登録できます。登録すると番号が出るので、伝票に書いてください。';
+  $('#wkLock').hidden = true; $('#wkHist').hidden = true; $('#wkCoupon').disabled = false;
+}
 const PLUS_SVG = '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', MINUS_SVG = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>';
 // 送信ID：同じ内容で押し直したときは2重に登録しない。内容を変えたら新しいIDに
-function walkDirty() { W.rid = 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function walkDirty() { W.rid = 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); if (W.edit) W.edit.dirty = true; }
 function openWalk() {
+  W.edit = null; walkMode(false);
   W.lines = []; W.when = 'now'; W.chop = '必要'; W.pay = '現金'; W.busy = false; walkDirty();
   ['#wkName', '#wkPhone', '#wkCoupon', '#wkNote'].forEach(x => { $(x).value = ''; });
   $('#wkHanded').checked = false; $('#wkMore').open = false;
@@ -3183,7 +3255,76 @@ function openWalk() {
   $('#walk .modal-box').scrollTop = 0;
   loadWalkMenu();
 }
-function closeWalk() { $('#walk').hidden = true; }
+function closeWalk() { $('#walk').hidden = true; W.edit = null; }
+/** 注文の修正：店頭注文の入力画面を「修正」として開く */
+function openEdit(o) {
+  const card = o.payMethod === 'オンライン決済';
+  W.edit = { id: o.id, rev: o.rev || 0, o: o, locked: card, dirty: false, orig: {} };
+  (o.lines || []).forEach(l => { W.edit.orig[lineKey(l)] = l; });
+  walkMode(true);
+  W.lines = (o.lines || []).map(l => ({ id: l.id, opts: (l.options || []).slice(), qty: l.qty, name: l.name }));
+  W.chop = o.chopsticks === '不要' ? '不要' : '必要'; W.busy = false;
+  $('#wkName').value = o.name || ''; $('#wkPhone').value = o.phone || ''; $('#wkCoupon').value = o.coupon || ''; $('#wkNote').value = o.note || '';
+  $('#wkHanded').checked = false; $('#wkMore').open = true;
+  custSeq++; clearTimeout(custTimer); $('#wkCust').hidden = true; $('#wkCust').innerHTML = '';
+  $('#wkForm').hidden = false; $('#wkDone').hidden = true;
+  $('#wkDay').textContent = 'No.' + o.id + (o.name ? '・' + o.name + ' 様' : '');
+  $('#wkDate').value = o.date || S.today;
+  const sl = ((S.controls && S.controls.slots) || []).slice();
+  if (o.time && sl.indexOf(o.time) < 0) sl.push(o.time);
+  sl.sort();
+  $('#wkEdTime').innerHTML = sl.map(t => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('');
+  $('#wkEdTime').value = o.time || sl[0] || '';
+  if (card) {
+    $('#wkLock').hidden = false; $('#wkCoupon').disabled = true;
+    $('#wkLock').textContent = o.payState === PS.PENDING ? 'カードの決済がまだ終わっていない注文です。お弁当とクーポンは変えられません（受け取りの日時・お名前などは変えられます）。' :
+      'オンライン決済の注文なので、お弁当とクーポンは変えられません（金額が変わると返金や追加の決済が要るため）。足すときは「店頭注文を入力」で、減らすときはキャンセルして返金してから入れ直してください。';
+  }
+  const hist = String(o.history || '').split('\n').filter(Boolean);
+  $('#wkHist').hidden = !hist.length;
+  $('#wkHistList').innerHTML = hist.slice().reverse().map(h => '<li>' + esc(h) + '</li>').join('');
+  $('#walk').hidden = false;
+  if (!W.menu && S.mdata) W.menu = S.mdata.items;
+  renderWalk();
+  $('#walk .modal-box').scrollTop = 0;
+  loadWalkMenu();
+}
+async function editSave(force) {
+  if (!W.edit || W.busy) return;
+  const E = W.edit;
+  const items = W.lines.filter(l => l.qty > 0).map(l => ({ id: l.id, options: l.opts.slice(), qty: l.qty }));
+  if (!E.locked && !items.length) { toast('お弁当が1つもありません。注文をやめるときは、カードの「キャンセル」を使ってください', null, true); return; }
+  const phone = $('#wkPhone').value.replace(/[^\d]/g, '');
+  const date = $('#wkDate').value, time = $('#wkEdTime').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { $('#wkDate').focus(); toast('受け取りの日を選んでください', null, true); return; }
+  W.busy = true; renderWalk();
+  let d = null, err = '';
+  try {
+    const body = { action: 'edit', key: S.key, order: E.id, rev: E.rev, date: date, time: time, force: !!force, coupon: $('#wkCoupon').value.trim(),
+      customer: { name: $('#wkName').value.trim(), phone: phone, chopsticks: W.chop, note: $('#wkNote').value.trim() } };
+    if (!E.locked) body.items = items;
+    d = await apiPost(body);
+    if (d && (d.code === 'badkey' || d.code === 'nokey')) { closeWalk(); showStart(d.error); return; }
+    if (d && d.error === '不明なリクエストです') err = OLD_GAS;
+  } catch (e) { err = '通信できませんでした。もう一度「変更を保存」を押してください'; }
+  W.busy = false; renderWalk();
+  if (err) { toast(err, null, true); return; }
+  if (d && !d.ok && d.needConfirm) {
+    if (await confirmBox('このまま変更しますか？', d.warnings.map(w => '・' + w).join('\n'), '変更する', 'primary')) editSave(true);
+    return;
+  }
+  if (!d || !d.ok) {
+    if (d && /クーポン|電話番号|お名前/.test(d.error || '')) $('#wkMore').open = true;
+    toast((d && d.error) || '変更できませんでした', null, true);
+    if (d && d.code === 'stale') { closeWalk(); S.gen++; S.loading = false; refresh(); }
+    return;
+  }
+  closeWalk();
+  if (d.unchanged) { toast('変えたところはありませんでした'); return; }
+  const moved = d.order && (d.order.date !== E.o.date || d.order.time !== E.o.time);
+  toast('No.' + E.id + ' を変更しました' + (moved ? '（' + md(d.order.date) + ' ' + d.order.time + ' 受け取り）' : '') + (d.notice ? '。' + d.notice : ''));
+  S.gen++; S.loading = false; refresh();
+}
 let custSeq = 0, custTimer = 0, custFound = '';
 function wkCustInput() {
   clearTimeout(custTimer); custSeq++;
@@ -3207,7 +3348,7 @@ async function lookupCust(ph) {
 }
 async function closeWalkAsk() {
   if (W.busy) return;
-  if (W.lines.length && !(await confirmBox('入力をやめますか？', '入れた商品は消えます。', 'やめる'))) return;
+  if (W.edit ? W.edit.dirty && !(await confirmBox('修正をやめますか？', '直したところは保存されません。', 'やめる')) : W.lines.length && !(await confirmBox('入力をやめますか？', '入れた商品は消えます。', 'やめる'))) return;
   closeWalk();
 }
 async function loadWalkMenu() {
@@ -3225,6 +3366,7 @@ const wkCtlOpt = n => ((S.controls && S.controls.options) || []).find(x => x.nam
 const wkQty = id => W.lines.filter(l => l.id === id).reduce((t, l) => t + l.qty, 0);
 const wkOptQty = n => W.lines.filter(l => l.opts.indexOf(n) >= 0).reduce((t, l) => t + l.qty, 0);
 function wkUnit(l) {
+  if (W.edit) { const ol = W.edit.orig[lineKey(l)]; if (ol && ol.unit) return ol.unit; }
   const m = wkItem(l.id); if (!m) return 0;
   return m.price + l.opts.reduce((t, n) => { const o = (m.options || []).find(x => x.name === n); return t + (o ? o.price : 0); }, 0);
 }
@@ -3269,10 +3411,12 @@ function fillTimes() {
 function renderWalk() {
   if ($('#walk').hidden || $('#wkForm').hidden) return;
   const items = (W.menu || []).filter(m => m.visible !== false);
+  const E = W.edit, locked = !!(E && E.locked);
+  $('#wkMenu').hidden = locked; $('#wkMenu').previousElementSibling.hidden = locked;
   $('#wkMenu').innerHTML = !W.menu ? '<div class="wk-msg">' + esc(W.menuErr || 'メニューを読み込んでいます…') + '</div>' :
     !items.length ? '<div class="wk-msg">注文ページに出している商品がありません</div>' :
     items.map(m => {
-      const q = wkQty(m.id), c = wkCtl(m);
+      const q = wkQty(m.id), c = E ? null : wkCtl(m); // 修正のときは、今日の残りは出さない（受け取りの日がちがうことがあるため）
       let tag = '';
       if (c && c.state === 'stop') tag = '<em class="zero">販売停止中</em>';
       else if (c && c.stockLeft != null) { const left = c.stockLeft - q; tag = '<em class="' + (left <= 0 ? 'zero' : left <= 3 ? 'low' : '') + '">残り' + Math.max(0, left) + '</em>'; }
@@ -3280,7 +3424,8 @@ function renderWalk() {
       return '<button type="button" class="wm' + (q ? ' in' : '') + '" data-wadd="' + esc(m.id) + '"><b>' + dotHtml(colorOf(m)) + esc(m.name) + '</b><span class="num">' + yen(m.price) + '</span>' + tag + (q ? '<i class="num">' + q + '</i>' : '') + '</button>';
     }).join('');
   $('#wkLines').innerHTML = !W.lines.length ? '<li class="wk-msg">上の商品を押すと、ここに入ります</li>' : W.lines.map((l, i) => {
-    const m = wkItem(l.id) || { name: '（メニューから消えた商品）', options: [] };
+    const m = wkItem(l.id) || { name: l.name || '（メニューから消えた商品）', options: [] };
+    if (locked) return '<li class="wl lock"><div class="wl-top"><b>' + dotHtml(colorOf({ id: l.id, name: m.name })) + esc(m.name) + (l.opts.length ? '（' + esc(l.opts.join('・')) + '）' : '') + '</b><span class="num">×' + l.qty + '　' + yen(wkUnit(l) * l.qty) + '</span></div></li>';
     const opts = (m.options || []).map(o => {
       const on = l.opts.indexOf(o.name) >= 0, oc = wkCtlOpt(o.name);
       let note = '';
@@ -3300,11 +3445,12 @@ function renderWalk() {
   const optNames = [];
   W.lines.forEach(l => l.opts.forEach(n => { if (optNames.indexOf(n) < 0) optNames.push(n); }));
   optNames.forEach(n => { const oc = wkCtlOpt(n), q = wkOptQty(n); if (oc && oc.left != null && q > oc.left) over.push('「' + n + '」残り' + oc.left + '食'); });
+  if (E) over.length = 0; // 修正のときの残りの確認は、保存のときにサーバーで（この注文の分を除いて数える）
   $('#wkWarn').hidden = !over.length;
   $('#wkWarn').textContent = over.length ? '在庫タブの残りを超えています：' + over.join('、') + '。実物があれば、このまま登録できます（残りは0になります）。' : '';
   document.querySelectorAll('#wkWhen [data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === W.when));
-  $('#wkTime').hidden = W.when !== 'later';
-  $('#wkHandedRow').hidden = W.when !== 'now';
+  $('#wkTime').hidden = !!E || W.when !== 'later';
+  $('#wkHandedRow').hidden = !!E || W.when !== 'now';
   $('#wkHandedRow').classList.toggle('on', $('#wkHanded').checked);
   document.querySelectorAll('#wkChop [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === W.chop));
   document.querySelectorAll('#wkPay [data-p]').forEach(b => { b.classList.toggle('on', b.dataset.p === W.pay); b.setAttribute('aria-pressed', b.dataset.p === W.pay); });
@@ -3315,6 +3461,11 @@ function renderWalk() {
   $('#wkSave').innerHTML = W.busy && W.paying === true ? '<b>登録しています…</b>' : '<b>支払い済み</b><small class="num">' + (n ? yen(wkTotal()) + '・' + n + '個' : '商品を選んでください') + '</small>';
   $('#wkUnpaid').innerHTML = W.busy && W.paying === false ? '<b>登録しています…</b>' : '<b>未払い</b><small>' + (handedNow ? 'お渡し済みは選べません' : 'あとでお会計') + '</small>';
   $('#wkUnpaid').title = handedNow ? 'もうお渡ししたときは、支払い済みで登録します' : '受け取りのときにお会計する';
+  if (E) {
+    const sub = wkTotal(), cp = $('#wkCoupon').value.trim();
+    $('#wkEditSave').disabled = W.busy || (!locked && (!n || !W.menu));
+    $('#wkEditSave').innerHTML = W.busy ? '<b>保存しています…</b>' : '<b>変更を保存</b><small class="num">' + (n ? n + '個・' + yen(sub) + (cp ? '（クーポン前）' : '') : 'お弁当がありません') + '</small>';
+  }
 }
 async function walkSave(paid) {
   const items = W.lines.filter(l => l.qty > 0).map(l => ({ id: l.id, options: l.opts.slice(), qty: l.qty }));
@@ -3786,7 +3937,7 @@ const Demo = (function () {
       const d = { ok: true, now: Date.now(), today: today, date: date, days: {}, recent: [], orders: orders.filter(o => o.date === date).sort((a, b) => (a.time + a.id).localeCompare(b.time + b.id)), controls: controls(today), stock: stock(date, today), colors: demoColors(), custCfg: { regular: custCfg.regular } };
       d.orders.forEach(o => { o.cust = custOf(o.phone, o.date); });
       orders.forEach(o => {
-        if (o.created > Date.now() - 48 * 3600000) d.recent.push(o);
+        if (o.created > Date.now() - 48 * 3600000 || (o.edited || 0) > Date.now() - 48 * 3600000) d.recent.push(Object.assign({}, o, { lastChange: String(o.history || '').split('\n').filter(Boolean).pop() || '' }));
         if (o.date >= today && isValid(o)) d.days[o.date] = (d.days[o.date] || 0) + 1;
       });
       return new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(d))), 250));
@@ -3881,6 +4032,29 @@ const Demo = (function () {
       }
       const o = (orders || []).find(x => x.id === b.order);
       if (!o) return Promise.resolve({ ok: false, error: '注文が見つかりません' });
+      if (b.action === 'edit') { // デモ：注文の修正（見本なので、受付枠・残りの確認はしない）
+        if (o.status === ST.CANCEL) return Promise.resolve({ ok: false, error: 'キャンセルした注文は修正できません' });
+        if ((o.rev || 0) !== (b.rev || 0)) return Promise.resolve({ ok: false, code: 'stale', error: 'ほかの端末でこの注文が修正されました。画面を読み込み直してから、もう一度修正してください' });
+        const c = b.customer || {}, ch = [], menu = menuData().items, k = l => l.id + '|' + (l.options || []).join('・');
+        if ((c.name || '') !== (o.name || '')) ch.push('お名前 ' + (o.name || 'なし') + ' → ' + (c.name || 'なし'));
+        if (b.date !== o.date || b.time !== o.time) ch.push('受け取り ' + md(o.date) + ' ' + o.time + ' → ' + md(b.date) + ' ' + b.time);
+        if (Array.isArray(b.items)) {
+          const old = {}; (o.lines || []).forEach(l => { old[k(l)] = l; });
+          const ls = b.items.map(it => { const ol = old[k(it)], m = menu.find(x => x.id === it.id) || {}; return { id: it.id, name: ol ? ol.name : m.name, options: it.options || [], qty: it.qty, unit: ol ? ol.unit : (m.price || 0) + (it.options || []).reduce((t, n) => { const op = (m.options || []).find(x => x.name === n); return t + (op ? op.price : 0); }, 0) }; });
+          const sig = a => a.map(l => k(l) + '×' + l.qty).sort().join(',');
+          if (sig(ls) !== sig(o.lines || [])) {
+            ch.push('お弁当を変更');
+            o.lines = ls; o.qty = ls.reduce((t, l) => t + l.qty, 0); o.total = ls.reduce((t, l) => t + l.unit * l.qty, 0) - (o.discount || 0);
+            o.itemsText = ls.map(l => l.name + (l.options.length ? '（' + l.options.join('・') + '）' : '') + ' ×' + l.qty).join(' / '); o.made = false; o.madeLines = [];
+          }
+        }
+        if ((c.note || '') !== (o.note || '')) ch.push('備考を変更');
+        if ((c.chopsticks || '必要') !== (o.chopsticks || '必要')) ch.push('お箸 ' + (o.chopsticks || '必要') + ' → ' + c.chopsticks);
+        if (!ch.length) return wait({ ok: true, unchanged: true });
+        Object.assign(o, { name: c.name || '', phone: c.phone || '', note: c.note || '', chopsticks: c.chopsticks || '必要', date: b.date, time: b.time, rev: (o.rev || 0) + 1, edited: Date.now() });
+        o.history = (o.history ? o.history + '\n' : '') + jstNow().hm + ' ' + ch.join('、');
+        return wait({ ok: true, changes: ch, notice: '', order: { id: o.id, rev: o.rev, date: o.date, time: o.time, total: o.total, payState: o.payState } });
+      }
       if (b.action === 'paytype') {
         if (o.payMethod !== '店頭払い') return Promise.resolve({ ok: false, error: '店頭払いの注文ではありません' });
         if (b.payType != null && STORE_PAY.indexOf(b.payType) < 0) return Promise.resolve({ ok: false, error: 'お支払いの方法が正しくありません' });
@@ -3953,6 +4127,7 @@ function bind() {
   });
   $('#list').addEventListener('click', async e => {
     const pt = e.target.closest('[data-ptype]'); if (pt) { S.ptOpen = S.ptOpen === pt.dataset.ptype ? '' : pt.dataset.ptype; renderList(); return; }
+    const ed = e.target.closest('[data-edit]'); if (ed) { const o = S.orders.find(x => x.id === ed.dataset.edit); if (o) openEdit(o); return; }
     const pr = e.target.closest('[data-print]'); if (pr) { const o = S.orders.find(x => x.id === pr.dataset.print); if (o) prnEnqueue(o, { manual: true }); return; }
     const pp = e.target.closest('[data-ppaid]'); if (pp) { sendPaid(pp.dataset.id, pp.dataset.ppaid === '1'); return; }
     const ps = e.target.closest('[data-pset]'); if (ps) { sendPayType(ps.dataset.id, ps.dataset.pset); return; }
@@ -4002,6 +4177,9 @@ function bind() {
   $('#wkPay').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { W.pay = b.dataset.p; walkDirty(); renderWalk(); } });
   $('#wkHanded').addEventListener('change', () => { walkDirty(); renderWalk(); });
   ['#wkName', '#wkPhone', '#wkCoupon', '#wkNote'].forEach(x => $(x).addEventListener('input', walkDirty));
+  ['#wkDate', '#wkEdTime'].forEach(x => $(x).addEventListener('change', walkDirty));
+  $('#wkEditSave').onclick = () => editSave(false);
+  $('#wkCoupon').addEventListener('input', () => { if (W.edit) renderWalk(); });
   $('#wkPhone').addEventListener('input', wkCustInput);
   $('#prnOpenSet').addEventListener('click', openPrnSet);
   $('#prnClose').addEventListener('click', () => { $('#prnSet').hidden = true; });
@@ -4019,9 +4197,9 @@ function bind() {
   });
   $('#prnSample').addEventListener('click', prnSample);
   $('#prnDay').addEventListener('click', () => {
-    const list = S.orders.filter(o => o.status !== ST.CANCEL && o.payState !== PS.PENDING && o.payState !== PS.FAILED && !prnPrinted()[o.id]);
+    const list = S.orders.filter(o => prnKind(o) !== 'x' && !prnKeys(o.id).length);
     if (!list.length) { toast('表示中の日に、まだ印刷していない注文はありません'); return; }
-    list.forEach(o => { if (!PR.q.some(j => j.o.id === o.id)) PR.q.push({ o: o }); });
+    list.forEach(o => { const key = prnKey(o); if (!PR.q.some(j => j.o.id === o.id && j.key === key)) PR.q.push({ o: o, key: key, why: 'new' }); });
     PR.err = ''; PR.retryAt = 0; toast(list.length + '件の伝票を印刷します'); prnPump();
   });
   $('#ppClose').addEventListener('click', () => { $('#prnPrev').hidden = true; });

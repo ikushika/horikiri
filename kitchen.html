@@ -472,6 +472,133 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .views button svg.i{width:18px;height:18px}
 .views button.on{background:#fff;color:var(--dark)}
 
+/* ---------- レジ（店頭のお会計） ---------- */
+body[data-view="pos"] .datenav{display:none}
+.pos{padding:14px 16px 24px;max-width:1500px;margin:0 auto}
+.pos-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);gap:14px;align-items:start}
+.pos-left{min-width:0}
+.pos-left > .wk-h:first-child{margin-top:2px}
+.pos-due{margin-bottom:6px}
+.pos-dues{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.pdu{flex:none;min-width:168px;max-width:240px;border:1.5px solid #EAD891;background:var(--yellow);border-radius:12px;padding:8px 12px;text-align:left;display:flex;flex-direction:column;gap:1px}
+.pdu:active{transform:scale(.98)}
+.pdu small{font-size:12px;color:#6B4E00;font-weight:700}
+.pdu b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdu span{font-size:18px;font-weight:800}
+.pos-items{grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+.pos-items .wm{min-height:96px;padding:11px 12px 10px}
+.pos-items .wm b{font-size:15px}
+.pos-items .wm span{font-size:16px}
+.pos-cart{padding:0;display:flex;flex-direction:column;position:sticky;top:calc(var(--hd-h,120px) + 10px);max-height:calc(100vh - var(--hd-h,120px) - 24px);max-height:calc(100dvh - var(--hd-h,120px) - 24px)}
+.pc-hd{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}
+.pc-hd h2{margin:0;font-size:17px}
+.pc-hd .pc-n{font-size:13px;color:var(--sub);font-weight:700}
+.pc-hd .btn{height:38px;font-size:13px;padding:0 10px;flex:none}
+.pc-hd .btn.line{margin-left:auto}
+.pc-body{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 10px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pc-body .wk-h{margin-top:12px}
+.pos-lines .wl-top b{font-size:14.5px}
+.pos-lines .wo{white-space:nowrap}
+.pos-cart .wk-more summary small{white-space:nowrap}
+.pos-cps{display:flex;flex-wrap:wrap;gap:6px}
+.pcp{min-height:44px;padding:5px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;font-weight:700;text-align:left;line-height:1.25;color:var(--ink)}
+.pcp small{display:block;font-size:11.5px;color:var(--sub);font-weight:700}
+.pcp.on{border-color:var(--orange);background:var(--orange-weak);color:#A3470A}
+.pcp.on small{color:#A3470A}
+.pcp[disabled]{opacity:.45;pointer-events:none}
+.pcp-msg{font-size:12.5px;color:var(--sub)}
+.pc-cpwarn{margin-top:8px;background:var(--orange-weak);color:#A3470A;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;line-height:1.55}
+.pc-body .wk-more{margin-top:12px}
+.pc-body .fl select{height:46px}
+.pc-foot{border-top:1px solid var(--line);padding:10px 14px 14px;background:#fff;border-radius:0 0 var(--r) var(--r)}
+.pc-sum{font-size:14px}
+.pc-sum > div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pc-sum .disc b{color:var(--red)}
+.pc-sum .tot{margin-top:2px}
+.pc-sum .tot span{font-size:16px;font-weight:800}
+.pc-sum .tot b{font-size:36px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.pc-pay{display:grid;grid-template-columns:1.1fr 1fr 1.25fr;gap:8px;margin-top:10px}
+.pc-pay button{height:68px;border-radius:12px;font-weight:800;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;color:#fff;background:var(--green);padding:0 6px}
+.pc-pay button small{font-size:11.5px;font-weight:700;opacity:.9}
+.pc-pay button[data-p="カード"]{background:var(--blue)}
+.pc-pay button[data-p="QR・電子マネー"]{background:#5B3FA8;font-size:14.5px;letter-spacing:-.03em;white-space:nowrap}
+.pc-pay button:active{transform:scale(.98)}
+.pc-pay button[disabled]{opacity:.3;pointer-events:none}
+@media (max-width:1000px){.pos-grid{grid-template-columns:minmax(0,1fr) 340px}.pos-items{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.pc-pay{grid-template-columns:1fr 1fr}.pc-pay button[data-p="QR・電子マネー"]{grid-column:1/-1;height:52px}}
+@media (max-width:700px){.pos-grid{grid-template-columns:1fr}.pos-cart{position:static;max-height:none}.pc-body{overflow:visible}.pc-foot{position:sticky;bottom:0;box-shadow:0 -6px 14px rgba(0,0,0,.06)}}
+/* お会計（電卓・Airペイ） */
+.co .modal-box{max-width:540px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 16px}
+.co-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.co-hd h3{margin:0;font-size:19px}
+.co-who{font-size:13.5px;color:var(--sub);font-weight:700}
+.co-meth{margin-top:12px}
+.co-meth button{height:46px;font-size:15px;white-space:nowrap;padding:0 4px}
+@media (max-width:480px){.co-meth button{font-size:13.5px;letter-spacing:-.03em}.co-disp b,.co-chg b{font-size:34px}}
+.co-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding:6px 4px 0}
+.co-tot span{font-weight:800;font-size:16px}
+.co-tot b{font-size:34px;font-weight:800}
+.co-disp{margin-top:8px;border:2px solid var(--ink);border-radius:12px;padding:6px 14px;display:flex;justify-content:space-between;align-items:baseline;background:#fff}
+.co-disp span{font-weight:800;font-size:16px}
+.co-disp b{font-size:40px;font-weight:800;line-height:1.2}
+.co-disp b.ph{color:var(--mute)}
+.co-chg{margin-top:8px;padding:6px 14px;border-radius:12px;display:flex;justify-content:space-between;align-items:baseline;background:var(--green-weak);color:var(--green)}
+.co-chg span{font-weight:800;font-size:16px}
+.co-chg b{font-size:40px;font-weight:800;line-height:1.2}
+.co-chg.short{background:var(--red-weak);color:var(--red)}
+.co-chg.wait{background:var(--bg);color:var(--mute)}
+.co-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px;margin-top:10px}
+.co-quick button{height:50px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:15.5px;padding:0 4px;white-space:nowrap}
+.co-quick button.just{border-color:var(--green);color:var(--green)}
+.co-quick button:active,.co-keys button:active{background:var(--line)}
+.co-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.co-keys button{height:60px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:26px;font-weight:800}
+.co-keys button.fn{font-size:16px;color:var(--sub)}
+.co-keys button svg.i{width:26px;height:26px;margin:auto}
+.co-amt{text-align:center;margin:18px 0 4px;padding:14px 10px;border-radius:14px;background:var(--blue-weak);color:var(--blue)}
+.co-amt.qr{background:#EDE7FB;color:#5B3FA8}
+.co-amt small{display:block;font-size:14px;font-weight:800}
+.co-amt b{display:block;font-size:66px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.co-steps{list-style:none;counter-reset:st;margin:12px 0 0;display:grid;gap:8px}
+.co-steps li{counter-increment:st;display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.55}
+.co-steps li::before{content:counter(st);width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;flex:none;margin-top:1px}
+.co-err{margin-top:10px;background:var(--red-weak);color:var(--red);border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:700;line-height:1.6}
+.co-acts{display:flex;gap:8px;margin-top:14px}
+.co-acts .btn{height:62px;font-size:16px}
+.co-acts .btn.line{flex:1;flex-direction:column;gap:0;line-height:1.2}
+.co-acts .btn.line small{font-size:12px;font-weight:700;color:var(--sub)}
+.co-go{flex:2;background:var(--green);color:#fff;font-size:18px!important;flex-direction:column;gap:0;line-height:1.2}
+.co-go small{font-size:12.5px;font-weight:700;opacity:.9}
+.co-go:active{background:#17703D}
+.co-go.air{background:var(--blue)}
+.co-done{text-align:center}
+.cd-chg{margin:14px auto 4px;max-width:420px;border-radius:16px;background:var(--green-weak);color:var(--green);padding:10px 14px}
+.cd-chg small{display:block;font-size:15px;font-weight:800}
+.cd-chg b{display:block;font-size:72px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.cd-chg span{display:block;font-size:14px;font-weight:700;color:var(--ink)}
+.co-done .wd-no{margin-top:10px}
+.co-done .wd-no b{font-size:64px}
+.cd-rc{margin:10px auto 0;max-width:440px;font-size:13.5px;font-weight:700;border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--sub)}
+.cd-rc.ok{background:var(--green-weak);color:var(--green)}
+.cd-rc.err{background:var(--red-weak);color:var(--red)}
+.cd-btns{display:flex;gap:8px;margin-top:10px}
+.cd-btns .btn{flex:1;height:52px}
+.co-done .co-acts .btn{flex:1}
+/* 領収書・再発行 */
+.ryo .modal-box{max-width:480px}
+.ph-list{list-style:none;margin-top:8px;max-height:60vh;overflow-y:auto}
+.ph-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.ph-list li > div{flex:1;min-width:0}
+.ph-list b{display:block;font-size:14.5px}
+.ph-list small{display:block;font-size:12.5px;color:var(--sub)}
+.ph-list .btn{height:42px;font-size:13.5px;padding:0 12px;flex:none}
+.ph-list .ph-msg{color:var(--sub);font-size:13.5px;justify-content:center;padding:18px 0}
+.slip-prev .lr{display:flex;justify-content:space-between;gap:8px}
+#ryo,#posHist{z-index:85}
+#prnPrev{z-index:90}
+.set-row.dim{opacity:.5}
+.slip-prev .lr span:last-child{white-space:nowrap}
+.slip-prev .big.lr{font-size:22px}
+
 /* ---------- menu / promo tabs ---------- */
 body[data-view="menu"] .datenav,body[data-view="promo"] .datenav{display:none}
 .mview{padding:16px;max-width:1500px;margin:0 auto}
@@ -904,8 +1031,9 @@ table.st.mini-t{min-width:480px}
     </div>
     <div class="views" role="tablist" aria-label="表示の切り替え">
       <button type="button" role="tab" data-view="orders" class="on" aria-selected="true"><svg class="i" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 12h6M9 16h4"/></svg>注文</button>
+      <button type="button" role="tab" data-view="pos" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg>レジ</button>
       <button type="button" role="tab" data-view="sales" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16v-7"/></svg>売上</button>
-      <button type="button" role="tab" data-view="register" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg>レジ</button>
+      <button type="button" role="tab" data-view="register" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg>レジ締め</button>
       <button type="button" role="tab" data-view="stock" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>在庫</button>
       <button type="button" role="tab" data-view="menu" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14.5"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5H6.5A2.5 2.5 0 0 0 4 19.5zM8 7h8M8 11h6"/></svg>メニュー</button>
       <button type="button" role="tab" data-view="promo" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M15.5 9 8.5 15"/></svg>クーポン</button>
@@ -1053,6 +1181,49 @@ table.st.mini-t{min-width:480px}
     <p class="sales-note" id="salesNote">売上＝お会計金額（クーポン割引後・税込）。税抜は軽減税率8%で計算しています。キャンセル・オンライン決済待ちは含みません。スプレッドシートの「日別売上」シートと同じ考え方で、1分ごとに自動で更新します。</p>
   </main>
 
+  <main class="pos" id="posView" hidden>
+    <div class="pos-grid">
+      <section class="pos-left">
+        <div class="pos-due" id="posDue" hidden>
+          <h4 class="wk-h">お会計待ちの注文<small>予約・あとで払う店頭注文。押すとお会計に進みます</small></h4>
+          <div class="pos-dues" id="posDues"></div>
+        </div>
+        <h4 class="wk-h">商品<small>押すたびに1つ増えます</small></h4>
+        <div class="wk-menu pos-items" id="posItems"></div>
+      </section>
+      <aside class="panel pos-cart" id="posCart" aria-label="お会計">
+        <div class="pc-hd"><h2>お会計</h2><span class="pc-n num" id="posN"></span><button class="btn line" id="posHistBtn" type="button">レシート再発行</button><button class="btn ghost" id="posClear" type="button">クリア</button></div>
+        <div class="pc-body">
+          <ul class="wk-lines pos-lines" id="posLines"></ul>
+          <div class="wk-warn" id="posWarn" hidden></div>
+          <h4 class="wk-h">クーポン<small id="posCpHint">押すと合計から引きます</small></h4>
+          <div class="pos-cps" id="posCps"></div>
+          <div class="pc-cpwarn" id="posCpWarn" hidden></div>
+          <details class="wk-more" id="posMore">
+            <summary>お名前・電話番号・お箸・受け取り・備考<small id="posMoreSum">なくてもOK</small></summary>
+            <div class="f2">
+              <label class="fl"><span>お名前<small>任意</small></span><input type="text" id="posName" maxlength="40" autocomplete="off" placeholder="例）堀切"></label>
+              <label class="fl"><span>電話番号<small id="posPhoneHint">任意</small></span><input type="tel" id="posPhone" inputmode="tel" maxlength="15" autocomplete="off" placeholder="例）09012345678"></label>
+            </div>
+            <div class="f2">
+              <div class="fl"><span>お箸</span><div class="seg2" id="posChop"><button type="button" data-c="必要" class="on">必要</button><button type="button" data-c="不要">不要</button></div></div>
+              <label class="fl"><span>受け取り</span><select id="posWhen"></select></label>
+            </div>
+            <label class="fl"><span>備考<small>任意</small></span><input type="text" id="posNote" maxlength="300" autocomplete="off"></label>
+          </details>
+        </div>
+        <div class="pc-foot">
+          <div class="pc-sum">
+            <div><span>小計</span><b class="num" id="posSub">¥0</b></div>
+            <div class="disc" id="posDiscRow" hidden><span id="posDiscL">クーポン</span><b class="num" id="posDisc"></b></div>
+            <div class="tot"><span>合計</span><b class="num" id="posTotal">¥0</b></div>
+          </div>
+          <div class="pc-pay" id="posPay"><button type="button" data-p="現金" disabled>現金<small>お預かりを入れる</small></button><button type="button" data-p="カード" disabled>カード<small>Airペイで決済</small></button><button type="button" data-p="QR・電子マネー" disabled>QR・電子マネー<small>Airペイで決済</small></button></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
   <main class="reg" id="regView" hidden>
     <div class="reg-grid">
       <section class="panel reg-count">
@@ -1178,14 +1349,18 @@ table.st.mini-t{min-width:480px}
 <div class="modal sheet prn" id="prnSet" hidden>
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="prnTitle">
     <h3 id="prnTitle">キッチンプリンター</h3>
-    <p class="lead">エプソン TM-m30II など、ePOS-Print に対応したレシートプリンターに注文の伝票を印刷します。この設定はこの端末だけのものです。お店のタブレット1台だけでオンにしてください（2台でオンにすると2枚出ます）。</p>
+    <p class="lead">エプソン TM-m30II など、ePOS-Print に対応したレシートプリンターに、注文の伝票とレジのレシートを印刷します。この設定はこの端末だけのものです。注文の伝票の自動印刷は、お店のタブレット1台だけでオンにしてください（2台でオンにすると2枚出ます）。</p>
     <div class="set-row"><div><b>この端末で印刷する</b><small id="prnState">オフ</small></div><button class="sw" id="prnOn" type="button" aria-label="この端末で印刷する"></button></div>
     <label class="fl"><span>プリンターのIPアドレス<small>プリンターの電源を入れると出る紙に書いてあります</small></span><input type="text" id="prnIp" inputmode="decimal" placeholder="例）192.168.0.50" autocomplete="off" spellcheck="false"></label>
     <div class="fl"><span>つなぎ方</span><div class="seg2" id="prnProto"><button type="button" data-v="https">HTTPS（iPad）</button><button type="button" data-v="http">HTTP（Android・パソコン）</button></div></div>
+    <div class="set-row"><div><b>注文の伝票を自動で印刷する</b><small>レジ専用のiPadではオフにします（伝票はキッチンのiPadから出ます。レシートは出せます）</small></div><button class="sw" id="prnAuto" type="button" aria-label="注文の伝票を自動で印刷する"></button></div>
     <div class="set-row"><div><b>店頭注文も印刷する</b><small>ダッシュボードで入れた注文。伝票番号を手で書かずにすみます</small></div><button class="sw" id="prnWalk" type="button" aria-label="店頭注文も印刷する"></button></div>
     <div class="fl"><span>1注文の枚数</span><div class="seg2" id="prnCopies"><button type="button" data-v="1">1枚</button><button type="button" data-v="2">2枚（お客様用の控えも）</button></div></div>
+    <div class="fl"><span>レジのレシート<small>レジの「お会計」のあと</small></span><div class="seg2" id="prnRcpt"><button type="button" data-v="auto">毎回自動で出す</button><button type="button" data-v="ask">ボタンを押したときだけ</button></div></div>
+    <div class="set-row"><div><b>現金のお会計でドロアを開ける</b><small>キャッシュドロアをプリンターの「DK」の口につないだとき</small></div><button class="sw" id="prnDrawer" type="button" aria-label="現金のお会計でドロアを開ける"></button></div>
     <div class="prn-msg" id="prnMsg" hidden></div>
     <div class="prn-acts"><button class="btn line" id="prnTest" type="button">テスト印刷</button><button class="btn line" id="prnSample" type="button">伝票の見本を見る</button></div>
+    <div class="prn-acts"><button class="btn line" id="prnRcptSample" type="button">レシートの見本を見る</button><button class="btn line" id="prnDrawerTest" type="button" hidden>ドロアを開けてみる</button></div>
     <div class="prn-acts"><button class="btn line" id="prnDay" type="button">表示中の日の注文をまとめて印刷</button></div>
     <p class="prn-help" id="prnHelp"></p>
     <div class="modal-acts"><button class="btn primary" id="prnClose" type="button">閉じる</button></div>
@@ -1386,6 +1561,57 @@ table.st.mini-t{min-width:480px}
   </div>
 </div>
 
+<!-- レジ：お会計（現金の電卓・Airペイ） -->
+<div class="modal sheet co" id="posCo" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="coTitle">
+    <div id="coPay">
+      <div class="co-hd"><h3 id="coTitle">お会計</h3><span class="co-who" id="coWho"></span></div>
+      <div class="seg2 co-meth" id="coMeth"><button type="button" data-p="現金">現金</button><button type="button" data-p="カード">カード</button><button type="button" data-p="QR・電子マネー">QR・電子マネー</button></div>
+      <div class="co-tot"><span>合計</span><b class="num" id="coTot"></b></div>
+      <div id="coCash">
+        <div class="co-disp"><span>お預かり</span><b class="num" id="coIn"></b></div>
+        <div class="co-chg wait" id="coChg"><span id="coChgL">お釣り</span><b class="num" id="coChgV">—</b></div>
+        <div class="co-quick" id="coQuick"></div>
+        <div class="co-keys" id="coKeys"><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="00">00</button><button type="button" data-k="0">0</button><button type="button" data-k="BS" class="fn" aria-label="1けた消す"><svg class="i" viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="m18 9-6 6M12 9l6 6"/></svg></button></div>
+      </div>
+      <div id="coAir" hidden>
+        <div class="co-amt" id="coAmtBox"><small id="coAmtL">Airペイに入れる金額</small><b class="num" id="coAmt"></b></div>
+        <ol class="co-steps"><li><span>Airペイのアプリを開く</span></li><li><span>金額に <b id="coAmt2"></b> を入れて、<b id="coMethL">カード</b>で決済する</span></li><li><span>Airペイに「決済完了」が出たら、ここに戻って「決済できた」を押す</span></li></ol>
+      </div>
+      <div class="co-err" id="coErr" hidden></div>
+      <div class="co-acts"><button class="btn line" id="coBack" type="button">戻る</button><button class="btn co-go" id="coGo" type="button">お会計する</button></div>
+    </div>
+    <div class="co-done" id="coDone" hidden>
+      <div class="wd-ok"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span id="cdOk">お会計が済みました</span></div>
+      <div class="cd-chg" id="cdChg"><small>お釣り</small><b class="num" id="cdChgV"></b><span class="num" id="cdChgSub"></span></div>
+      <div class="wd-no" id="cdNoWrap"><small>伝票番号</small><b class="num" id="cdNo"></b><span>番</span></div>
+      <p class="wd-id" id="cdId"></p>
+      <p class="cd-rc" id="cdRc" hidden></p>
+      <div class="cd-btns"><button class="btn line" id="cdRcpt" type="button">レシート</button><button class="btn line" id="cdRyo" type="button">領収書</button></div>
+      <div class="co-acts"><button class="btn primary" id="cdNext" type="button">次のお客さま</button></div>
+    </div>
+  </div>
+</div>
+<!-- レジ：領収書 -->
+<div class="modal sheet ryo" id="ryo" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="ryoTitle">
+    <h3 id="ryoTitle">領収書を印刷</h3>
+    <p class="lead" id="ryoLead"></p>
+    <label class="fl"><span>宛名<small>空欄なら、宛名を手で書く欄だけ印刷します</small></span><input type="text" id="ryoName" maxlength="40" autocomplete="off" placeholder="例）株式会社〇〇"></label>
+    <label class="fl"><span>但し書き</span><input type="text" id="ryoFor" maxlength="30" autocomplete="off" value="お弁当代として"></label>
+    <div class="modal-acts"><button class="btn ghost" id="ryoCancel" type="button">やめる</button><button class="btn line" id="ryoPrev" type="button">見本</button><button class="btn primary" id="ryoPrint" type="button">印刷する</button></div>
+  </div>
+</div>
+<!-- レジ：レシートの再発行 -->
+<div class="modal sheet ryo" id="posHist" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="phTitle">
+    <h3 id="phTitle">レシート・領収書の再発行</h3>
+    <p class="lead">今日お会計が済んだ注文です（新しい順）。</p>
+    <ul class="ph-list" id="phList"></ul>
+    <div class="modal-acts"><button class="btn primary" id="phClose" type="button">閉じる</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastBtn" hidden></button></div>
 
 <script>
@@ -1574,6 +1800,8 @@ async function start(e) {
   keepAwake();
   apply(d);
   schedule();
+  const v0 = Q.get('view');
+  if (v0 && v0 !== S.view && document.querySelector('.views [data-view="' + v0 + '"]')) setView(v0);
 }
 
 /* ===== 読み込み ===== */
@@ -1643,7 +1871,7 @@ function goDate(ds) {
 const K_PRN = 'ikushika_kitchen_printer', K_PRINTED = 'ikushika_kitchen_printed';
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 // デモでは、この端末の本当の設定は読まない・書かない
-const PR = { cfg: Object.assign({ on: false, ip: '', https: isIOS(), walkin: true, copies: 1, since: 0 }, DEMO ? {} : store.get(K_PRN, {})), q: [], busy: false, err: '', retryAt: 0, lastOk: '', demoDone: {} };
+const PR = { cfg: Object.assign({ on: false, ip: '', https: isIOS(), walkin: true, copies: 1, since: 0, auto: true, receipt: 'auto', drawer: false }, DEMO ? {} : store.get(K_PRN, {})), q: [], busy: false, err: '', retryAt: 0, lastOk: '', demoDone: {} };
 const prnHost = () => String(PR.cfg.ip || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
 const prnValidHost = h => /^(\d{1,3}\.){3}\d{1,3}(:\d{1,5})?$/.test(h) || /^[a-z0-9][a-z0-9.-]*\.local(:\d{1,5})?$/i.test(h) || /^localhost(:\d{1,5})?$/.test(h);
 const prnOn = () => !!(PR.cfg.on && prnValidHost(prnHost()));
@@ -1718,22 +1946,32 @@ function slipModel(o, test, why) {
   add('受付 ' + (o.created ? md(jstDateOf(o.created)) + ' ' + hmOf(o.created) : '—') + (o.source ? '・' + srcLabel(o.source) : ''));
   return L;
 }
-function slipXml(model, copies) {
+// 紙の上の文字の幅（半角1・全角2。80mmの紙は1行48）
+const cw = v => { let n = 0; for (const ch of String(v)) { const c = ch.codePointAt(0); n += c < 0x7F || c === 0xA5 || (c >= 0xFF61 && c <= 0xFF9F) ? 1 : 2; } return n; };
+function cwrap(v, w) { const out = []; let cur = '', n = 0; for (const ch of String(v)) { const k = cw(ch); if (n + k > w && cur) { out.push(cur); cur = ''; n = 0; } cur += ch; n += k; } out.push(cur); return out; }
+// 左に名前・右に金額の行。入りきらなければ2行に
+function padRow(l, r, w) { const gap = w - cw(l) - cw(r); return gap >= 1 ? [l + ' '.repeat(gap) + r] : cwrap(l, w).concat([' '.repeat(Math.max(0, w - cw(r))) + r]); }
+const EPOS_NS = 'http://www.epson-pos.com/schemas/2011/03/epos-print';
+const DRAWER_XML = '<pulse drawer="drawer_1" time="pulse_100"/>';
+function slipXml(model, copies, pre) {
   const x = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const tx = (t, l) => '<text align="' + (l.c ? 'center' : 'left') + '" dw="' + !!l.dw + '" dh="' + !!l.dh + '" em="' + !!l.em + '" reverse="' + !!l.rev + '">' + x(t) + '&#10;</text>';
   const one = model.map(l => {
     if (l.gap) return '<feed line="1"/>';
     if (l.hr) return '<text align="left" dw="false" dh="false" em="false" reverse="false">' + '-'.repeat(48) + '&#10;</text>';
-    return '<text align="' + (l.c ? 'center' : 'left') + '" dw="' + !!l.dw + '" dh="' + !!l.dh + '" em="' + !!l.em + '" reverse="' + !!l.rev + '">' + x(l.t) + '&#10;</text>';
+    if (l.r != null) return padRow(l.l, l.r, l.dw ? 24 : 48).map(t => tx(t, l)).join('');
+    return tx(l.t, l);
   }).join('') + '<feed line="3"/><cut type="feed"/>';
   let body = '';
   for (let i = 0; i < Math.max(1, Math.min(3, copies || 1)); i++) body += one;
-  return '<epos-print xmlns="http://www.epson-pos.com/schemas/2011/03/epos-print"><text lang="ja" smooth="true"/>' + body + '</epos-print>';
+  return '<epos-print xmlns="' + EPOS_NS + '"><text lang="ja" smooth="true"/>' + (pre || '') + body + '</epos-print>';
 }
 function slipHtml(model) {
   return '<div class="slip-prev">' + model.map(l => {
     if (l.gap) return '<div class="gap"></div>';
     if (l.hr) return '<div class="hr"></div>';
     const cls = ['l', l.c ? 'c' : '', l.em ? 'em' : '', l.dw && l.dh ? 'big' : l.dh ? 'tall' : ''].join(' ');
+    if (l.r != null) return '<div class="' + cls + ' lr"><span>' + esc(l.l) + '</span><span>' + esc(l.r) + '</span></div>';
     return '<div class="' + cls + '">' + (l.rev ? '<span class="rev">' + esc(l.t) + '</span>' : esc(l.t)) + '</div>';
   }).join('') + '<div class="cut"></div></div>';
 }
@@ -1763,6 +2001,10 @@ async function prnSend(xml) {
 }
 function prnEnqueue(o, opt) {
   opt = opt || {};
+  if (opt.xml) { // レシート・領収書・ドロア：すぐ先頭に（伝票の印刷済みの記録には入れない）
+    PR.q.unshift({ o: o, key: 'x:' + (opt.label || ''), xml: opt.xml, label: opt.label || '', cb: opt.cb || null, manual: true });
+    PR.err = ''; PR.retryAt = 0; prnPump(); return;
+  }
   const key = opt.test ? 'test' : prnKey(o);
   if (!opt.test && !opt.manual && PR.q.some(j => j.o.id === o.id && j.key === key)) { prnPump(); return; }
   PR.q[opt.manual || opt.test ? 'unshift' : 'push']({ o: o, key: key, why: opt.why || 'new', manual: !!opt.manual, test: !!opt.test });
@@ -1774,15 +2016,18 @@ async function prnPump() {
   PR.busy = true; renderPrn();
   while (PR.q.length) {
     const j = PR.q[0];
-    const r = await prnSend(slipXml(slipModel(j.o, j.test, j.why), j.test ? 1 : PR.cfg.copies));
+    const drop = () => { const i = PR.q.indexOf(j); if (i >= 0) PR.q.splice(i, 1); }; // 送っている間に順番待ちが変わっても、送ったものだけ消す
+    const r = await prnSend(j.xml || slipXml(slipModel(j.o, j.test, j.why), j.test ? 1 : PR.cfg.copies));
     if (r.ok) {
-      PR.q.shift(); PR.err = ''; PR.lastOk = jstNow().hm;
-      if (!j.test) prnMark(j.o.id, j.key);
-      if (j.test) toast('テスト印刷を送りました。プリンターから出たか確かめてください');
+      drop(); PR.err = ''; PR.lastOk = jstNow().hm;
+      if (!j.test && !j.xml) prnMark(j.o.id, j.key);
+      if (j.cb) j.cb(r);
+      else if (j.test) toast('テスト印刷を送りました。プリンターから出たか確かめてください');
+      else if (j.xml) { if (j.label) toast(j.label + 'を印刷しました'); }
       else if (j.manual) toast('No.' + j.o.id + ' の伝票を印刷しました');
     } else {
       PR.err = r.error; PR.retryAt = Date.now() + 20000;
-      if (j.test || j.manual) { PR.q.shift(); toast('印刷できませんでした：' + r.error, null, true); if (!PR.q.some(x => !x.test && !x.manual)) PR.retryAt = 0; }
+      if (j.test || j.manual) { drop(); if (j.cb) j.cb(r); else toast('印刷できませんでした：' + r.error, null, true); if (!PR.q.some(x => !x.test && !x.manual)) PR.retryAt = 0; }
       break;
     }
   }
@@ -1790,7 +2035,7 @@ async function prnPump() {
 }
 /** 新しく入った注文・変わった注文（この端末で印刷をオンにした後のもの）の伝票を出す */
 function prnAuto() {
-  if (!prnOn()) { renderPrn(); return; }
+  if (!prnOn() || PR.cfg.auto === false) { renderPrn(); return; }
   const at = o => Math.max(o.created || 0, o.edited || 0);
   S.recent.filter(o => at(o) >= PR.cfg.since && (o.source !== 'store' || PR.cfg.walkin)).sort((a, b) => at(a) - at(b)).forEach(o => {
     const key = prnKey(o), kind = prnKind(o), keys = prnKeys(o.id);
@@ -1806,20 +2051,25 @@ function renderPrn() {
   const on = prnOn(), stuck = on && PR.err && PR.q.length > 0;
   $('#prnBanner').hidden = !stuck;
   if (stuck) $('#prnBannerText').textContent = '印刷できていない注文が ' + PR.q.length + '件あります：' + PR.err;
-  $('#prnRowText').textContent = on ? 'オン（' + prnHost() + '）' + (PR.lastOk ? '・最後に印刷 ' + PR.lastOk : '') : '新しい注文の伝票を自動で印刷します';
+  $('#prnRowText').textContent = on ? 'オン（' + prnHost() + '）' + (PR.cfg.auto === false ? '・レシートだけ' : '') + (PR.lastOk ? '・最後に印刷 ' + PR.lastOk : '') : '注文の伝票・レジのレシートを印刷します';
   if ($('#prnSet').hidden) return;
   $('#prnOn').classList.toggle('on', !!PR.cfg.on);
   $('#prnWalk').classList.toggle('on', !!PR.cfg.walkin);
+  $('#prnAuto').classList.toggle('on', PR.cfg.auto !== false);
+  $('#prnWalk').closest('.set-row').classList.toggle('dim', PR.cfg.auto === false);
+  $('#prnDrawer').classList.toggle('on', !!PR.cfg.drawer);
+  document.querySelectorAll('#prnRcpt button').forEach(b => b.classList.toggle('on', b.dataset.v === (PR.cfg.receipt === 'ask' ? 'ask' : 'auto')));
+  $('#prnDrawerTest').hidden = !PR.cfg.drawer;
   document.querySelectorAll('#prnProto button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'https') === !!PR.cfg.https));
   document.querySelectorAll('#prnCopies button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) === PR.cfg.copies));
   const h = prnHost(), bad = PR.cfg.ip && !prnValidHost(h);
-  $('#prnState').textContent = !PR.cfg.on ? 'オフ（この端末からは印刷しません）' : bad || !h ? 'IPアドレスを入れてください' : PR.busy ? '印刷しています…' : 'オン：新しい注文を自動で印刷します';
+  $('#prnState').textContent = !PR.cfg.on ? 'オフ（この端末からは印刷しません）' : bad || !h ? 'IPアドレスを入れてください' : PR.busy ? '印刷しています…' : PR.cfg.auto === false ? 'オン：レジのレシートだけ印刷します（注文の伝票は自動で出しません）' : 'オン：新しい注文を自動で印刷します';
   const m = $('#prnMsg');
   if (bad) { m.hidden = false; m.className = 'prn-msg err'; m.textContent = 'IPアドレスの形が違います（例：192.168.0.50）'; }
   else if (PR.err) { m.hidden = false; m.className = 'prn-msg err'; m.textContent = '印刷できませんでした：' + PR.err; }
   else if (PR.lastOk) { m.hidden = false; m.className = 'prn-msg ok'; m.textContent = '最後に印刷できた時刻：' + PR.lastOk; }
   else m.hidden = true;
-  ['#prnTest', '#prnDay'].forEach(id => { $(id).disabled = !h || bad || PR.busy; });
+  ['#prnTest', '#prnDay', '#prnDrawerTest'].forEach(id => { $(id).disabled = !h || bad || PR.busy; });
   $('#prnHelp').innerHTML = DEMO ? 'デモでは、プリンターには送らず「見本」を表示します。' :
     (h && !bad ? '<a href="' + (PR.cfg.https ? 'https://' : 'http://') + esc(h) + '/" target="_blank" rel="noopener">プリンターの設定ページを開く</a>　' : '') +
     (PR.cfg.https ? 'iPadでは、プリンター用に作った証明書をこの端末に入れ、「証明書信頼設定」でオンにしておく必要があります（手順は購入・設定ガイド）。' : 'Chromeでは、最初の印刷で「ローカルネットワーク上のデバイスへの接続」を聞かれたら「許可」を押してください。');
@@ -1832,12 +2082,16 @@ function prnSet(patch) {
   if (!PR.cfg.on) { PR.q = PR.q.filter(j => j.test); PR.err = ''; }
   prnSave(); renderPrn(); render();
 }
+function showPrev(title, html) {
+  $('#ppTitle').textContent = title;
+  $('#ppLead').textContent = '実際の紙は幅8cmです。文字の大きさ・太さはプリンターでの見え方に近づけています。';
+  $('#ppBody').innerHTML = html; $('#prnPrev').hidden = false;
+}
 function prnSample() {
   const sample = S.orders.find(o => o.status === ST.NEW && o.lines && o.lines.length) || { id: '1205-012', no: 12, date: S.today || jstNow().date, time: '12:30', name: '堀切 花子', phone: '09012345678',
     created: Date.now() - 3600000, source: 'line', payMethod: '店頭払い', payState: PS.UNPAID, total: 2700, qty: 2, chopsticks: '必要', note: '温めなしでお願いします',
     cust: { n: 6, tier: 'regular' }, lines: [{ name: '土鍋ご飯の唐揚げ弁当', options: ['ご飯大盛り'], qty: 1 }, { name: '土鍋ご飯の豚の角煮弁当', options: ['十穀米に変更'], qty: 1 }] };
-  $('#ppBody').innerHTML = slipHtml(slipModel(sample));
-  $('#prnSet').hidden = true; $('#prnPrev').hidden = false;
+  $('#prnSet').hidden = true; showPrev('伝票の見本', slipHtml(slipModel(sample)));
 }
 
 /* ===== 新着の検知 ===== */
@@ -1874,6 +2128,7 @@ function detectNew() {
 let repeatTimer = 0, titleTimer = 0;
 const BASE_TITLE = document.title;
 function openAlert(withSound) {
+  if (posBusyUI()) { S.alertLater = true; if (withSound) ring(); return; } // レジでお会計の途中は、終わってから出す（音だけ鳴らす）
   renderAlert();
   const al = $('#alert');
   if (al.hidden) { al.hidden = false; al.classList.add('pulse'); setTimeout(() => $('#alOk').focus(), 50); }
@@ -1939,7 +2194,7 @@ const FILTERS = [
 ];
 
 function render() {
-  renderHeader(); renderKpis(); renderTabs(); renderList(); renderSide(); renderSync(); renderSoundBtn(); renderControls(); renderStock(); renderWalk();
+  renderHeader(); renderKpis(); renderTabs(); renderList(); renderSide(); renderSync(); renderSoundBtn(); renderControls(); renderStock(); renderWalk(); renderPos();
   if (S.view === 'register' && R.date) regCalc();
 }
 function renderHeader() {
@@ -2752,6 +3007,7 @@ function setView(v) {
   $('#ordersView').hidden = v !== 'orders';
   $('#salesView').hidden = v !== 'sales';
   $('#regView').hidden = v !== 'register';
+  $('#posView').hidden = v !== 'pos';
   $('#stockView').hidden = v !== 'stock';
   $('#menuView').hidden = v !== 'menu';
   $('#promoView').hidden = v !== 'promo';
@@ -2766,6 +3022,7 @@ function setView(v) {
   } else if (v === 'menu') { renderHeader(); renderMenu(); loadMenu(); }
   else if (v === 'promo') { renderHeader(); renderPromo(); loadPromo(); }
   else if (v === 'register') { renderHeader(); render(); renderRegister(); loadRegister(); }
+  else if (v === 'pos') { if (S.today && S.viewDate !== S.today) goDate(S.today); else { renderHeader(); render(); } posWhenFill(); loadPosMenu(true); }
   else { renderHeader(); render(); }
   window.scrollTo(0, 0);
 }
@@ -3512,6 +3769,412 @@ function showWalkDone(o, paid) {
   $('#walk .modal-box').scrollTop = 0;
   setTimeout(() => $('#wdNext').focus(), 30);
 }
+/* ===== レジ（店頭のお会計） =====
+ * ・商品を押してお会計に入れる。クーポンは選ぶだけ（合計がすぐ変わる）
+ * ・現金：電卓でお預かりを入れる → お釣りを出して登録（お預かり・お釣りは注文シートに残る）
+ * ・カード・QR：Airペイに打つ金額を大きく出す → Airペイで決済できたら「決済できた」で登録
+ * ・登録すると、この端末のプリンターからレシート（設定で毎回自動／ボタン）。伝票は「注文の伝票を自動で印刷する」がオンの端末から出る
+ * ・予約・あとで払う店頭注文も、上の「お会計待ち」から同じようにお会計できる
+ * ・合計は登録のときにサーバーでも計算し、画面の金額（Airペイに打った金額）とちがえば登録しない
+ */
+const PAY_APP = 'Airペイ';
+const P = { lines: [], coupon: '', chop: '必要', rid: '', busy: false, coupons: null, rcpt: null, menuAt: 0, co: null, done: null, ryo: null };
+const posBusyUI = () => !$('#posCo').hidden || !$('#ryo').hidden;
+function posDirty() { P.rid = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+posDirty();
+function posUnit(l) {
+  const m = wkItem(l.id); if (!m) return 0;
+  return m.price + l.opts.reduce((t, n) => { const o = (m.options || []).find(x => x.name === n); return t + (o ? o.price : 0); }, 0);
+}
+const posQty = id => P.lines.filter(l => l.id === id).reduce((t, l) => t + l.qty, 0);
+const posOptQty = n => P.lines.filter(l => l.opts.indexOf(n) >= 0).reduce((t, l) => t + l.qty, 0);
+const posN = () => P.lines.reduce((t, l) => t + l.qty, 0);
+const posSub = () => P.lines.reduce((t, l) => t + posUnit(l) * l.qty, 0);
+const posCp = () => (P.coupons || []).find(c => c.code === P.coupon) || null;
+const cpDisc = (c, sub) => !c || sub < (c.minTotal || 0) ? 0 : c.type === 'percent' ? Math.floor(sub * Math.min(100, c.value) / 100) : Math.min(c.value, sub);
+const posTotal = () => { const sb = posSub(); return sb - cpDisc(posCp(), sb); };
+const cpVal = c => c.type === 'percent' ? c.value + '%引き' : yen(c.value) + '引き';
+const posPhone = () => $('#posPhone').value.replace(/[^\d]/g, '');
+const orderNoLabel = o => o.source === 'store' ? '店頭 ' + (o.no || shortNo(o.id)) + '番' : 'No.' + o.id;
+const payLabel = o => o.payState === PS.PAID ? 'オンライン決済' : (o.storePay || '現金');
+// お会計待ち：今日の受け取りで、店頭払いのまだお会計していない注文
+function posDue() {
+  if (!S.today || S.viewDate !== S.today) return [];
+  return S.orders.filter(o => o.payMethod === '店頭払い' && !storePaid(o) && o.status !== ST.CANCEL && o.date === S.today).sort((a, b) => (a.time + a.id).localeCompare(b.time + b.id));
+}
+async function loadPosMenu(force) {
+  if (!S.key || (!force && P.menuAt && Date.now() - P.menuAt < 60000)) return;
+  try {
+    const d = await apiGet({ action: 'menu', key: S.key });
+    if (d && d.ok && Array.isArray(d.items)) {
+      W.menu = d.items; W.menuErr = ''; P.menuAt = Date.now();
+      P.coupons = Array.isArray(d.coupons) ? d.coupons : null; P.rcpt = d.receipt || P.rcpt;
+      if (P.coupon && !posCp()) { P.coupon = ''; posDirty(); toast('選んでいたクーポンが使えなくなったので外しました', null, true); }
+      if (P.lines.some(l => !wkItem(l.id))) { P.lines = P.lines.filter(l => wkItem(l.id)); posDirty(); toast('メニューから消えた商品を、お会計から外しました', null, true); }
+    } else if (d && (d.code === 'badkey' || d.code === 'nokey')) { showStart(d.error); return; }
+    else if (!W.menu) W.menuErr = d && d.code === 'oldgas' ? OLD_GAS : (d && d.error) || 'メニューを読み込めませんでした';
+  } catch (e) { if (!W.menu) W.menuErr = 'メニューを読み込めませんでした。通信を確かめてください'; }
+  renderPos();
+}
+function posAdd(id) {
+  const l = P.lines.find(x => x.id === id && !x.opts.length);
+  if (l) l.qty = Math.min(99, l.qty + 1); else P.lines.push({ id: id, opts: [], qty: 1 });
+  posDirty(); renderPos();
+}
+function posToggle(i, name) {
+  const l = P.lines[i]; if (!l) return;
+  const j = l.opts.indexOf(name);
+  if (j >= 0) l.opts.splice(j, 1);
+  else { const order = ((wkItem(l.id) || {}).options || []).map(o => o.name); l.opts.push(name); l.opts.sort((a, b) => order.indexOf(a) - order.indexOf(b)); }
+  const out = [];
+  P.lines.forEach(x => { const y = out.find(z => z.id === x.id && z.opts.join('|') === x.opts.join('|')); if (y) y.qty = Math.min(99, y.qty + x.qty); else out.push(x); });
+  P.lines = out; posDirty(); renderPos();
+}
+function posStep(i, d) {
+  const l = P.lines[i]; if (!l) return;
+  l.qty += d;
+  if (l.qty <= 0) P.lines.splice(i, 1); else l.qty = Math.min(99, l.qty);
+  posDirty(); renderPos();
+}
+function posWhenFill(reset) {
+  const cur = reset ? 'now' : $('#posWhen').value || 'now', ts = wkTimes();
+  $('#posWhen').innerHTML = '<option value="now">今すぐ（待つ）</option>' + ts.map(t => '<option value="' + t + '">' + t + ' ごろ</option>').join('');
+  $('#posWhen').value = cur !== 'now' && ts.indexOf(cur) >= 0 ? cur : 'now';
+}
+function posReset() {
+  P.lines = []; P.coupon = ''; P.chop = '必要'; posDirty();
+  ['#posName', '#posPhone', '#posNote'].forEach(x => { $(x).value = ''; });
+  $('#posMore').open = false; posWhenFill(true);
+}
+// クーポンで、まだお会計に進めないとき（金額が足りない・電話番号がいる）
+function posCpProblem() {
+  const cp = posCp(); if (!cp) return '';
+  const sub = posSub();
+  if (sub < (cp.minTotal || 0)) return '「' + cp.label + '」は ' + yen(cp.minTotal) + ' 以上で使えます（あと ' + yen(cp.minTotal - sub) + '）。クーポンを外すか、商品を足してください';
+  if ((cp.onePerPerson || cp.firstOnly) && !/^0\d{9,10}$/.test(posPhone())) return '「' + cp.label + '」は' + (cp.firstOnly ? 'はじめてご注文の方限定' : 'お1人様1回まで') + 'のクーポンです。下の「お名前・電話番号…」に、お客様の電話番号を入れてください';
+  return '';
+}
+function renderPos() {
+  if (S.view !== 'pos') return;
+  const items = (W.menu || []).filter(m => m.visible !== false);
+  const due = posDue();
+  $('#posDue').hidden = !due.length;
+  $('#posDues').innerHTML = due.map(o => '<button type="button" class="pdu" data-pdue="' + esc(o.id) + '"><small>' + esc(orderNoLabel(o)) + '・' + esc(o.time) + ' 受け取り</small><b>' + esc((o.name ? o.name + ' 様' : 'お名前なし') + '・' + o.qty + '点') + '</b><span class="num">' + yen(o.total) + '</span></button>').join('');
+  $('#posItems').innerHTML = !W.menu ? '<div class="wk-msg">' + esc(W.menuErr || 'メニューを読み込んでいます…') + '</div>' :
+    !items.length ? '<div class="wk-msg">注文ページに出している商品がありません</div>' :
+    items.map(m => {
+      const q = posQty(m.id), c = wkCtl(m);
+      let tag = '';
+      if (c && c.state === 'stop') tag = '<em class="zero">販売停止中</em>';
+      else if (c && c.stockLeft != null) { const left = c.stockLeft - q; tag = '<em class="' + (left <= 0 ? 'zero' : left <= 3 ? 'low' : '') + '">残り' + Math.max(0, left) + '</em>'; }
+      else if (c && c.state === 'today') tag = '<em class="zero">今日売切中</em>';
+      return '<button type="button" class="wm' + (q ? ' in' : '') + '" data-padd="' + esc(m.id) + '"><b>' + dotHtml(colorOf(m)) + esc(m.name) + '</b><span class="num">' + yen(m.price) + '</span>' + tag + (q ? '<i class="num">' + q + '</i>' : '') + '</button>';
+    }).join('');
+  $('#posLines').innerHTML = !P.lines.length ? '<li class="wk-msg">左の商品を押すと、ここに入ります</li>' : P.lines.map((l, i) => {
+    const m = wkItem(l.id) || { name: '（メニューから消えた商品）', options: [] };
+    const opts = (m.options || []).map(o => {
+      const on = l.opts.indexOf(o.name) >= 0, oc = wkCtlOpt(o.name);
+      let note = '';
+      if (oc && oc.state === 'stop') note = ' <small class="ng">停止中</small>';
+      else if (oc && oc.left != null) { const left = oc.left - posOptQty(o.name); note = ' <small' + (left < 0 || (!on && left <= 0) ? ' class="ng"' : '') + '>残り' + Math.max(0, left) + '</small>'; }
+      return '<button type="button" class="wo' + (on ? ' on' : '') + '" data-popt="' + i + '" data-name="' + esc(o.name) + '" aria-pressed="' + on + '">' + esc(o.name) +
+        (o.price ? ' <small>' + (o.price > 0 ? '+' : '−') + Math.abs(o.price) + '</small>' : '') + note + '</button>';
+    }).join('');
+    return '<li class="wl"><div class="wl-top"><b>' + dotHtml(colorOf({ id: l.id, name: m.name })) + esc(m.name) + '</b><span class="num">' + yen(posUnit(l) * l.qty) + '</span></div>' +
+      '<div class="wl-bot"><div class="wl-opts">' + opts + '</div><div class="wl-step">' +
+      '<button type="button" data-pstep="' + i + '" data-d="-1" aria-label="1つ減らす">' + MINUS_SVG + '</button><b class="num">' + l.qty + '</b>' +
+      '<button type="button" data-pstep="' + i + '" data-d="1" aria-label="1つ増やす">' + PLUS_SVG + '</button></div></div></li>';
+  }).join('');
+  const over = [];
+  items.forEach(m => { const c = wkCtl(m), q = posQty(m.id); if (q && c && c.stockLeft != null && q > c.stockLeft) over.push('「' + m.name + '」残り' + c.stockLeft + '食'); });
+  const optNames = [];
+  P.lines.forEach(l => l.opts.forEach(n => { if (optNames.indexOf(n) < 0) optNames.push(n); }));
+  optNames.forEach(n => { const oc = wkCtlOpt(n), q = posOptQty(n); if (oc && oc.left != null && q > oc.left) over.push('「' + n + '」残り' + oc.left + '食'); });
+  $('#posWarn').hidden = !over.length;
+  $('#posWarn').textContent = over.length ? '在庫タブの残りを超えています：' + over.join('、') + '。実物があれば、このままお会計できます（残りは0になります）。' : '';
+  // クーポン
+  const sub = posSub(), cp = posCp(), disc = cpDisc(cp, sub), tot = sub - disc, n = posN();
+  if (!P.coupons) $('#posCps').innerHTML = '<span class="pcp-msg">' + (P.menuAt ? 'クーポンを選ぶには、Code.gs を新しくしてください' : 'クーポンを読み込んでいます…') + '</span>';
+  else if (!P.coupons.length) $('#posCps').innerHTML = '<span class="pcp-msg">今日使えるクーポンはありません（クーポンタブで「使える」にしたものが出ます）</span>';
+  else $('#posCps').innerHTML = '<button type="button" class="pcp' + (!P.coupon ? ' on' : '') + '" data-cp="">なし<small>クーポンなし</small></button>' + P.coupons.map(c => {
+    const short = n > 0 && sub < (c.minTotal || 0);
+    const cond = [c.minTotal ? yen(c.minTotal) + '以上' : '', c.firstOnly ? 'はじめての方' : c.onePerPerson ? '1人1回' : ''].filter(Boolean).join('・');
+    return '<button type="button" class="pcp' + (P.coupon === c.code ? ' on' : '') + '" data-cp="' + esc(c.code) + '"' + (short && P.coupon !== c.code ? ' disabled' : '') + '>' + esc(c.label) + '<small>' + esc(cpVal(c) + (cond ? '・' + cond : '')) + '</small></button>';
+  }).join('');
+  const prob = n ? posCpProblem() : '';
+  $('#posCpWarn').hidden = !prob; $('#posCpWarn').textContent = prob;
+  $('#posPhoneHint').textContent = cp && (cp.onePerPerson || cp.firstOnly) ? 'クーポンに必要' : '任意';
+  // 合計・支払い
+  $('#posN').textContent = n ? n + '点' : '';
+  $('#posSub').textContent = yen(sub);
+  $('#posDiscRow').hidden = !cp;
+  $('#posDiscL').textContent = cp ? 'クーポン（' + cp.label + '）' : '';
+  $('#posDisc').textContent = cp ? (disc ? '−' + yen(disc) : '¥0') : '';
+  $('#posTotal').textContent = yen(tot);
+  const blocked = !n || !W.menu || !!prob || P.busy;
+  document.querySelectorAll('#posPay button').forEach(b => { b.disabled = blocked; });
+  $('#posClear').disabled = !n && !P.coupon;
+  const when = $('#posWhen').value, nm = $('#posName').value.trim();
+  const sm = [nm ? nm + ' 様' : '', posPhone() ? '電話あり' : '', P.chop === '不要' ? 'お箸不要' : '', when && when !== 'now' ? when + ' 受け取り' : '', $('#posNote').value.trim() ? '備考あり' : ''].filter(Boolean);
+  $('#posMoreSum').textContent = sm.length ? sm.join('・') : 'なくてもOK';
+  document.querySelectorAll('#posChop [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === P.chop));
+}
+// お会計（電卓・Airペイ）
+function posCheckout(pay) {
+  if (!posN() || P.busy || !W.menu) return;
+  const ph = posPhone();
+  if (ph && !/^0\d{9,10}$/.test(ph)) { $('#posMore').open = true; $('#posPhone').focus(); toast('電話番号を確かめてください（空欄でもお会計できます）', null, true); return; }
+  if (posCpProblem()) { renderPos(); return; }
+  P.co = { o: null, pay: pay, amt: '', err: '', total: posTotal(), sent: false };
+  P.done = null; openCo();
+}
+function posSettle(id) {
+  const o = S.orders.find(x => x.id === id);
+  if (!o || storePaid(o) || o.status === ST.CANCEL || P.busy) return;
+  P.co = { o: o, pay: STORE_PAY.indexOf(o.storePay) >= 0 ? o.storePay : '現金', amt: '', err: '', total: o.total, sent: false };
+  P.done = null; openCo();
+}
+function openCo() { $('#posCo').hidden = false; renderCo(); $('#posCo .modal-box').scrollTop = 0; }
+function alertAfterPos() { if (S.alertLater && !posBusyUI()) { S.alertLater = false; if (S.unacked.length) openAlert(false); } }
+function closeCo() {
+  if (P.busy) return;
+  $('#posCo').hidden = true; P.co = null; P.done = null;
+  renderPos(); alertAfterPos();
+}
+const coTotal = () => P.co ? (P.co.o ? P.co.o.total : P.co.total) : 0;
+// お預かりの候補：ちょうど・500円／千円／5千円／1万円単位で切り上げ
+function quickAmts(t) {
+  const out = [];
+  [500, 1000, 5000, 10000].forEach(u => { const v = Math.ceil(t / u) * u; if (v > t && out.indexOf(v) < 0) out.push(v); });
+  return out;
+}
+function posKey(k) {
+  const C = P.co; if (!C || P.busy || P.done || C.pay !== '現金') return;
+  if (k === 'BS') C.amt = C.amt.slice(0, -1);
+  else if (k === 'C') C.amt = '';
+  else { const v = (C.amt + k).replace(/^0+(?=\d)/, ''); if (v.length > 7) return; C.amt = v; }
+  C.err = ''; renderCo();
+}
+function renderCo() {
+  const C = P.co; if (!C || $('#posCo').hidden) return;
+  $('#coPay').hidden = !!P.done; $('#coDone').hidden = !P.done;
+  if (P.done) { renderCoDone(); return; }
+  const tot = coTotal(), cash = C.pay === '現金', amt = C.amt === '' ? null : Number(C.amt), cp = posCp();
+  $('#coTitle').textContent = C.o ? '予約のお会計' : 'お会計';
+  $('#coWho').textContent = C.o ? orderNoLabel(C.o) + (C.o.name ? '・' + C.o.name + ' 様' : '') + '・' + C.o.qty + '点' : posN() + '点' + (cp ? '・クーポン ' + cp.label : '');
+  document.querySelectorAll('#coMeth [data-p]').forEach(b => { const on = b.dataset.p === C.pay; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = P.busy; });
+  $('#coTot').textContent = yen(tot);
+  $('#coCash').hidden = !cash; $('#coAir').hidden = cash;
+  let ready = !P.busy;
+  if (cash) {
+    $('#coIn').textContent = yen(amt || 0); $('#coIn').classList.toggle('ph', amt == null);
+    const ch = $('#coChg');
+    if (amt == null) { ch.className = 'co-chg wait'; $('#coChgL').textContent = 'お釣り'; $('#coChgV').textContent = '—'; ready = false; }
+    else if (amt < tot) { ch.className = 'co-chg short'; $('#coChgL').textContent = '足りません'; $('#coChgV').textContent = yen(tot - amt); ready = false; }
+    else { ch.className = 'co-chg'; $('#coChgL').textContent = 'お釣り'; $('#coChgV').textContent = yen(amt - tot); }
+    $('#coQuick').innerHTML = '<button type="button" class="just" data-q="' + tot + '">ちょうど</button>' + quickAmts(tot).map(v => '<button type="button" class="num" data-q="' + v + '">' + yen(v) + '</button>').join('');
+    document.querySelectorAll('#coKeys button, #coQuick button').forEach(b => { b.disabled = P.busy; });
+  } else {
+    $('#coAmtBox').classList.toggle('qr', C.pay !== 'カード');
+    $('#coAmtL').textContent = PAY_APP + 'に入れる金額';
+    $('#coAmt').textContent = yen(tot); $('#coAmt2').textContent = tot.toLocaleString('ja-JP') + '円';
+    $('#coMethL').textContent = C.pay === 'カード' ? 'カード' : 'QR・電子マネー';
+  }
+  $('#coErr').hidden = !C.err; $('#coErr').textContent = C.err || '';
+  const go = $('#coGo');
+  go.disabled = !ready; go.classList.toggle('air', !cash);
+  go.innerHTML = P.busy ? '<span>登録しています…</span>' : cash ? '<span>お会計する</span><small class="num">' + (amt != null && amt >= tot ? 'お釣り ' + yen(amt - tot) : 'お預かりを入れてください') + '</small>' :
+    '<span>決済できた</span><small>' + PAY_APP + 'で決済が済んでから押す</small>';
+  $('#coBack').innerHTML = cash ? '<span>戻る</span>' : '<span>戻る</span><small>決済しなかったとき</small>';
+  $('#coBack').disabled = P.busy;
+}
+async function posCommit() {
+  const C = P.co; if (!C || P.busy || P.done) return;
+  const tot = coTotal(), cash = C.pay === '現金', amt = C.amt === '' ? null : Number(C.amt);
+  if (cash && (amt == null || amt < tot)) return;
+  P.busy = true; C.err = ''; renderCo(); renderPos();
+  const retry = C.sent; C.sent = true;
+  let d = null, err = '';
+  try {
+    if (C.o) d = await apiPost({ action: 'paytype', key: S.key, order: C.o.id, paid: true, payType: C.pay, tendered: cash ? amt : null, expect: tot });
+    else d = await apiPost({ action: 'walkin', key: S.key, rid: P.rid, items: P.lines.map(l => ({ id: l.id, options: l.opts.slice(), qty: l.qty })), time: $('#posWhen').value || 'now',
+      paid: true, payType: C.pay, tendered: cash ? amt : null, expect: tot, coupon: P.coupon,
+      customer: { name: $('#posName').value.trim(), phone: posPhone(), chopsticks: P.chop, note: $('#posNote').value.trim() } });
+    if (d && (d.code === 'badkey' || d.code === 'nokey')) { P.busy = false; $('#posCo').hidden = true; P.co = null; showStart(d.error); return; }
+    if (d && !d.ok && d.code === 'paid' && retry) d = { ok: true, total: tot }; // 1回目の「お会計済み」が届いていた
+    if (!d || !d.ok) err = d && d.error === '不明なリクエストです' ? OLD_GAS : (d && d.error) || 'お会計を登録できませんでした';
+  } catch (e) { err = '通信できませんでした。もう一度「' + (cash ? 'お会計する' : '決済できた') + '」を押してください（2重には登録されません）'; }
+  P.busy = false;
+  if (err) {
+    C.err = err;
+    if (d && d.code === 'total') {
+      if (!cash) C.err += '。' + PAY_APP + 'で ' + yen(tot) + ' を決済したときは、' + PAY_APP + 'で取り消してから、もう一度お会計してください';
+      if (C.o && d.total != null) C.o = Object.assign({}, C.o, { total: Number(d.total) });
+      else { loadPosMenu(true); C.err += '（「戻る」を押すと、新しい合計になります）'; }
+    }
+    renderCo(); renderPos(); return;
+  }
+  const now = Date.now();
+  let o;
+  if (C.o) o = Object.assign({}, C.o, { payState: PS.STORE_PAID, storePay: C.pay, tendered: cash ? amt : null, change: cash ? amt - tot : null, paidAt: now });
+  else {
+    const so = d.order || {};
+    const lines = Array.isArray(so.lines) && so.lines.length ? so.lines : P.lines.map(l => ({ id: l.id, name: (wkItem(l.id) || {}).name || l.id, options: l.opts.slice(), qty: l.qty, unit: posUnit(l) }));
+    o = Object.assign({ date: S.today, created: now, source: 'store', payMethod: '店頭払い', name: $('#posName').value.trim(), phone: posPhone(), chopsticks: P.chop, note: $('#posNote').value.trim(),
+      coupon: P.coupon, discount: cpDisc(posCp(), posSub()), total: tot, qty: posN() }, so,
+      { lines: lines, storePay: C.pay, payState: PS.STORE_PAID, tendered: cash ? amt : null, change: cash ? amt - tot : null, paidAt: so.created || now });
+    if (!o.coupon && P.coupon) o.coupon = P.coupon;
+  }
+  o.couponLabel = ((P.coupons || []).find(c => c.code === o.coupon) || {}).label || '';
+  P.done = { o: o, cash: cash, rc: null, printed: false };
+  if (!C.o) posReset();
+  else { const cur = S.orders.find(x => x.id === C.o.id); if (cur) Object.assign(cur, { payState: PS.STORE_PAID, storePay: C.pay, tendered: o.tendered, change: o.change }); }
+  // 印刷：レシート（設定で毎回）・ドロア・伝票（この端末で伝票を自動で出すとき）
+  if (prnOn()) {
+    if (PR.cfg.receipt !== 'ask') posPrint(o, 'receipt', null, cash && PR.cfg.drawer);
+    else if (cash && PR.cfg.drawer) prnEnqueue(o, { xml: '<epos-print xmlns="' + EPOS_NS + '">' + DRAWER_XML + '</epos-print>', label: '', cb: () => {} });
+    if (!C.o && PR.cfg.auto !== false && PR.cfg.walkin) prnEnqueue(o);
+  } else P.done.rc = DEMO ? { st: '', msg: 'デモでは印刷しません。「レシート」「領収書」で見本を出します' } : { st: '', msg: 'この端末にはプリンターを設定していないので、レシートは出ません（設定 → キッチンプリンター）' };
+  renderCo(); renderPos();
+  S.gen++; S.loading = false; refresh();
+  loadPosMenu();
+}
+function renderCoDone() {
+  const D = P.done, o = D.o, store = o.source === 'store', rc = D.rc;
+  $('#cdOk').textContent = (o.storePay || '現金') + 'でお会計が済みました';
+  $('#cdChg').hidden = !D.cash;
+  if (D.cash) { $('#cdChgV').textContent = yen(o.change || 0); $('#cdChgSub').textContent = '合計 ' + yen(o.total) + '・お預かり ' + yen(o.tendered); }
+  $('#cdNoWrap').hidden = !store;
+  $('#cdNo').textContent = store ? String(o.no || shortNo(o.id)) : '';
+  $('#cdId').textContent = store ? 'No.' + o.id + '・' + (o.time && (Date.now() - (o.paidAt || 0) > 120000 || toMin(o.time) > jstNow().min + 5) ? o.time + ' ごろ受け取り' : 'この場でお待ちいただく') + '。伝票の番号でお呼びします' :
+    orderNoLabel(o) + (o.name ? '・' + o.name + ' 様' : '') + '・' + yen(o.total) + '。お渡ししたら、注文タブで「受け渡し済み」にしてください';
+  $('#cdRc').hidden = !rc || !rc.msg;
+  if (rc) { $('#cdRc').className = 'cd-rc' + (rc.st === 'ok' ? ' ok' : rc.st === 'err' ? ' err' : ''); $('#cdRc').textContent = rc.msg; }
+  $('#cdRcpt').textContent = D.printed ? 'レシートをもう1枚' : rc && rc.st === 'err' ? 'レシートをもう一度' : 'レシート';
+  $('#cdRcpt').disabled = !!(rc && rc.st === 'busy');
+}
+/* レシート・領収書の中身（伝票と同じ形の行。l / r は左右に分ける行） */
+function rcptInfo() {
+  return P.rcpt || { storeName: '土鍋ご飯いくしか 堀切', postal: '', address: '', tel: '', invoiceNo: '', taxRate: 8, note: 'ありがとうございました。またのお越しをお待ちしております。' };
+}
+// 文を「。」で区切って、1行（w）に入るだけ並べる（長い文は折り返す）
+function sentLines(v, w) {
+  const out = [];
+  String(v).split('\n').forEach(par => {
+    let cur = '';
+    (par.match(/[^。！？]+[。！？]?/g) || ['']).forEach(sn => {
+      if (cw(cur + sn) <= w) { cur += sn; return; }
+      if (cur) out.push(cur);
+      const parts = cwrap(sn, w); cur = parts.pop(); parts.forEach(x => out.push(x));
+    });
+    out.push(cur);
+  });
+  return out.filter(x => x !== '');
+}
+function rcptModel(o, kind, opt) {
+  opt = opt || {};
+  const I = rcptInfo(), rate = Number(I.taxRate) === 10 ? 10 : 8, red = rate === 8;
+  const L = [], add = (t, f) => L.push(Object.assign({ t: String(t) }, f || {})), row = (l, r, f) => L.push(Object.assign({ l: String(l), r: String(r) }, f || {}));
+  const at = opt.at || o.paidAt || (o.created && jstDateOf(o.created) === (S.today || jstNow().date) ? o.created : Date.now());
+  const ds = jstDateOf(at), a = ds.split('-'), dateJ = a[0] + '年' + a[1] + '月' + a[2] + '日';
+  const tot = Number(o.total) || 0, tax = Math.floor(tot * rate / (100 + rate));
+  const pay = payLabel(o), cash = pay === '現金';
+  const cpName = o.couponLabel || ((P.coupons || []).find(c => c.code === o.coupon) || {}).label || o.coupon || '';
+  const name = I.storeName || '土鍋ご飯いくしか 堀切';
+  const shop = big => {
+    add(name, { c: true, em: true, dw: big && cw(name) <= 24, dh: big });
+    const ad = ((I.postal ? '〒' + I.postal + ' ' : '') + (I.address || '')).trim();
+    if (ad) cwrap(ad, 48).forEach(x => add(x, { c: true }));
+    if (I.tel) add('TEL ' + I.tel, { c: true });
+    if (I.invoiceNo) add('登録番号 ' + I.invoiceNo, { c: true });
+  };
+  if (kind === 'ryo') {
+    add('領　収　書', { c: true, dw: true, dh: true, em: true });
+    if (opt.re) add('（再発行）', { c: true });
+    L.push({ gap: 1 });
+    row(dateJ, 'No.' + o.id);
+    L.push({ gap: 1 });
+    add((opt.name ? opt.name : '') + '　様', { dh: true, em: true });
+    L.push({ hr: 1 });
+    L.push({ gap: 1 });
+    row('金額', yen(tot) + '-', { dw: true, dh: true, em: true });
+    L.push({ gap: 1 });
+    add('但し ' + (opt.for || 'お弁当代として'));
+    add('上記正に領収いたしました');
+    L.push({ gap: 1 });
+    row('（' + rate + '%対象', yen(tot) + '）'); row('（内消費税等', yen(tax) + '）');
+    row('お支払い', pay);
+    L.push({ hr: 1 });
+    shop(false);
+    return L;
+  }
+  shop(true);
+  if (opt.re) add('＊ 再発行 ＊', { c: true, em: true });
+  L.push({ gap: 1 });
+  row(dateJ + '(' + wd(ds) + ') ' + hmOf(at), orderNoLabel(o));
+  L.push({ hr: 1 });
+  const lines = o.lines && o.lines.length ? o.lines : [];
+  lines.forEach(l => {
+    const nm = l.name + (red ? ' ※' : ''), unit = Number(l.unit) || 0, q = Number(l.qty) || 0;
+    if (q === 1 && !(l.options && l.options.length)) { row(nm, yen(unit)); return; }
+    cwrap(nm, 48).forEach(x => add(x));
+    if (l.options && l.options.length) add('  ' + l.options.join('・'));
+    row('  ' + yen(unit) + ' × ' + q, yen(unit * q));
+  });
+  if (!lines.length) String(o.itemsText || '').split('\n').filter(Boolean).forEach(x => add(x));
+  L.push({ hr: 1 });
+  const qty = lines.reduce((t, l) => t + (Number(l.qty) || 0), 0) || o.qty || 0;
+  row('小計　' + qty + '点', yen(tot + (Number(o.discount) || 0)));
+  if (o.discount) row('クーポン' + (cpName ? ' ' + cpName : ''), '-' + yen(o.discount));
+  row('合計', yen(tot), { dw: true, dh: true, em: true });
+  row('（' + rate + '%対象', yen(tot) + '）'); row('（内消費税等', yen(tax) + '）');
+  L.push({ hr: 1 });
+  if (cash && o.tendered != null) { row('お預かり（現金）', yen(o.tendered)); row('お釣り', yen(o.change || 0), { em: true }); }
+  else row('お支払い（' + pay + '）', yen(tot));
+  L.push({ hr: 1 });
+  if (red && lines.length) add('※は軽減税率（' + rate + '%）対象です');
+  if (I.note) { L.push({ gap: 1 }); sentLines(I.note, 48).forEach(x => add(x, { c: true })); }
+  return L;
+}
+function posPrint(o, kind, opt, drawer) {
+  const label = kind === 'ryo' ? '領収書' : 'レシート', model = rcptModel(o, kind, opt);
+  if (DEMO) { showPrev(label + 'の見本', slipHtml(model)); return; }
+  if (!prnOn()) { toast('この端末にはプリンターを設定していません（設定 → キッチンプリンター）', null, true); return; }
+  const mine = () => P.done && P.done.o.id === o.id;
+  if (mine()) { P.done.rc = { st: 'busy', msg: label + 'を印刷しています…' }; renderCo(); }
+  prnEnqueue(o, { xml: slipXml(model, 1, drawer ? DRAWER_XML : ''), label: label, cb: r => {
+    if (mine()) { P.done.rc = r.ok ? { st: 'ok', msg: label + 'を印刷しました' } : { st: 'err', msg: label + 'を印刷できませんでした：' + r.error }; if (r.ok && kind !== 'ryo') P.done.printed = true; renderCo(); }
+    else toast(r.ok ? label + 'を印刷しました' : label + 'を印刷できませんでした：' + r.error, null, !r.ok);
+  } });
+}
+function sampleRcptOrder() {
+  const lines = [{ name: '土鍋ご飯の唐揚げ弁当', options: ['ご飯大盛り'], qty: 2, unit: 1180 }, { name: '土鍋ご飯の豚の角煮弁当', options: [], qty: 1, unit: 1280 }];
+  const sub = lines.reduce((t, l) => t + l.unit * l.qty, 0), disc = 100, tot = sub - disc;
+  return { id: (S.today || jstNow().date).slice(5).replace('-', '') + '-012', no: 12, source: 'store', created: Date.now(), payMethod: '店頭払い', payState: PS.STORE_PAID, storePay: '現金',
+    total: tot, discount: disc, coupon: 'LINE100', couponLabel: 'LINE友だち限定 100円引き', tendered: Math.ceil(tot / 1000) * 1000 + 1000, change: Math.ceil(tot / 1000) * 1000 + 1000 - tot, lines: lines };
+}
+// 領収書
+function openRyo(o) {
+  P.ryo = o;
+  $('#ryoLead').textContent = orderNoLabel(o) + '・' + yen(o.total) + '（' + payLabel(o) + '）';
+  $('#ryoName').value = ''; $('#ryoFor').value = 'お弁当代として';
+  $('#ryo').hidden = false; setTimeout(() => $('#ryoName').focus(), 60);
+}
+function closeRyo() { $('#ryo').hidden = true; P.ryo = null; alertAfterPos(); }
+const ryoOpt = () => ({ name: $('#ryoName').value.trim(), for: $('#ryoFor').value.trim() || 'お弁当代として', re: !(P.done && P.ryo && P.done.o.id === P.ryo.id) });
+// レシートの再発行：今日お会計が済んだ注文
+function posHistList() {
+  if (!S.today || S.viewDate !== S.today) return [];
+  return S.orders.filter(o => o.status !== ST.CANCEL && (storePaid(o) || o.payState === PS.PAID)).sort((a, b) => (b.created || 0) - (a.created || 0));
+}
+function openPosHist() {
+  const list = posHistList();
+  $('#phList').innerHTML = !list.length ? '<li class="ph-msg">今日お会計が済んだ注文は、まだありません</li>' : list.map(o => '<li><div><b>' + esc(orderNoLabel(o)) + '・' + yen(o.total) + '</b><small>' +
+    esc([payLabel(o), o.created ? hmOf(o.created) + ' 受付' : '', o.name ? o.name + ' 様' : ''].filter(Boolean).join('・')) + '</small></div>' +
+    '<button class="btn line" type="button" data-hr="' + esc(o.id) + '">レシート</button><button class="btn line" type="button" data-hy="' + esc(o.id) + '">領収書</button></li>').join('');
+  $('#posHist').hidden = false;
+}
+
 /* ===== レジ締め ===== */
 const DEN = [10000, 5000, 2000, 1000, 500, 100, 50, 10, 5, 1];
 const DEN_L = ['1万円', '5千円', '2千円', '千円', '500円', '100円', '50円', '10円', '5円', '1円'];
@@ -3883,7 +4546,8 @@ const Demo = (function () {
   function promoData() {
     if (!dp) dp = { ok: true, today: jstNow().date, pageUrl: 'https://ikushika.github.io/horikiri/', lineUrl: 'https://lin.ee/5upn3PO',
       coupons: [{ code: 'RAIN100', label: '雨の日クーポン', type: 'amount', value: 100, minTotal: 0, onePerPerson: true, firstOnly: false, start: '', end: '', maxUses: 0, active: false, uses: 0, state: 'off', memo: '雨の日に配信' },
-        { code: 'LINE100', label: 'LINE友だち限定 100円引き', type: 'amount', value: 100, minTotal: 0, onePerPerson: true, firstOnly: false, start: '', end: '', maxUses: 0, active: true, uses: 4, state: 'on', memo: '' }], banners: [] };
+        { code: 'LINE100', label: 'LINE友だち限定 100円引き', type: 'amount', value: 100, minTotal: 0, onePerPerson: true, firstOnly: false, start: '', end: '', maxUses: 0, active: true, uses: 4, state: 'on', memo: '' },
+        { code: 'OPEN200', label: 'オープン記念 200円引き', type: 'amount', value: 200, minTotal: 1500, onePerPerson: false, firstOnly: false, start: '', end: '', maxUses: 0, active: true, uses: 9, state: 'on', memo: 'チラシ' }], banners: [] };
     return dp;
   }
   function menuPost(b) {
@@ -3922,7 +4586,9 @@ const Demo = (function () {
   return {
     add: add,
     sales: sales,
-    menu: () => wait(menuData()),
+    menu: () => wait(Object.assign({}, menuData(), {
+      coupons: promoData().coupons.filter(c => c.active && (!c.start || c.start <= jstNow().date) && (!c.end || c.end >= jstNow().date)).map(c => ({ code: c.code, label: c.label, type: c.type, value: c.value, minTotal: c.minTotal, onePerPerson: c.onePerPerson, firstOnly: c.firstOnly, maxUses: c.maxUses, end: c.end })),
+      receipt: { storeName: '土鍋ご飯いくしか 堀切', postal: '124-0006', address: '東京都葛飾区堀切4-8-11 金井ビル1F', tel: '', invoiceNo: '', taxRate: 8, note: 'ありがとうございました。またのお越しをお待ちしております。' } })),
     promo: () => wait(promoData()),
     get(p) {
       if (!orders) init();
@@ -4018,15 +4684,21 @@ const Demo = (function () {
           const cp = promoData().coupons.find(x => x.code === String(b.coupon).toUpperCase() && x.active);
           if (!cp) return Promise.resolve({ ok: false, error: 'このクーポンコードは使えません' });
           if (cp.onePerPerson && !c.phone) return Promise.resolve({ ok: false, error: '「' + cp.code + '」はお1人様1回までのクーポンです。お客様の電話番号も入れてください' });
-          discount = cp.type === 'percent' ? Math.floor(sub * cp.value / 100) : Math.min(cp.value, sub); code = cp.code;
+          discount = sub < (cp.minTotal || 0) ? 0 : cp.type === 'percent' ? Math.floor(sub * cp.value / 100) : Math.min(cp.value, sub); code = cp.code;
+          if (!discount) return Promise.resolve({ ok: false, error: 'このクーポンは、この注文では使えません' });
         }
+        const total0 = sub - discount, paid0 = b.paid === true || b.handed;
+        if (b.expect != null && Number(b.expect) !== total0) return Promise.resolve({ ok: false, code: 'total', total: total0, error: '合計が ' + yen(total0) + ' に変わりました。金額を確かめて、もう一度お会計してください' });
+        const tend = paid0 && (b.payType || '現金') === '現金' && b.tendered != null && b.tendered !== '' ? Math.floor(Number(b.tendered)) : null;
+        if (tend != null && !(tend >= total0)) return Promise.resolve({ ok: false, error: 'お預かりが足りません（合計 ' + yen(total0) + '・お預かり ' + yen(tend) + '）' });
         seq++;
         const text = ls.map(l => l.name + (l.options.length ? '（' + l.options.join('・') + '）' : '') + ' ×' + l.qty);
         const o = { id: t.date.slice(5).replace('-', '') + '-' + String(seq).padStart(3, '0'), created: Date.now(), date: t.date, time: b.time && b.time !== 'now' ? b.time : t.hm,
           name: String(c.name || '').trim(), phone: c.phone || '', itemsText: text.join(' / '), qty: ls.reduce((s2, l) => s2 + l.qty, 0), total: sub - discount,
-          payMethod: '店頭払い', payState: b.paid === true || b.handed ? PS.STORE_PAID : PS.UNPAID, status: b.handed ? ST.DONE : ST.NEW, chopsticks: c.chopsticks || '必要', note: c.note || '', source: 'store', coupon: code, discount: discount, lines: ls, storePay: b.payType || '現金' };
+          payMethod: '店頭払い', payState: b.paid === true || b.handed ? PS.STORE_PAID : PS.UNPAID, status: b.handed ? ST.DONE : ST.NEW, chopsticks: c.chopsticks || '必要', note: c.note || '', source: 'store', coupon: code, discount: discount, lines: ls, storePay: b.payType || '現金', tendered: tend, change: tend == null ? null : tend - total0 };
         orders.push(o);
-        const res = { ok: true, order: { id: o.id, no: seq, date: o.date, time: o.time, name: o.name, phone: o.phone, qty: o.qty, subtotal: sub, discount: discount, total: o.total, itemsText: text.join('\n'), status: o.status, storePay: o.storePay, payState: o.payState } };
+        const res = { ok: true, order: { id: o.id, no: seq, date: o.date, time: o.time, name: o.name, phone: o.phone, qty: o.qty, subtotal: sub, discount: discount, total: o.total, itemsText: text.join('\n'), status: o.status, storePay: o.storePay, payState: o.payState,
+          created: o.created, coupon: code, tendered: o.tendered, change: o.change, lines: ls.map(l => ({ id: l.id, name: l.name, options: l.options, unit: l.unit, qty: l.qty })) } };
         if (b.rid) demoRid[b.rid] = res;
         return wait(res);
       }
@@ -4059,9 +4731,14 @@ const Demo = (function () {
         if (o.payMethod !== '店頭払い') return Promise.resolve({ ok: false, error: '店頭払いの注文ではありません' });
         if (b.payType != null && STORE_PAY.indexOf(b.payType) < 0) return Promise.resolve({ ok: false, error: 'お支払いの方法が正しくありません' });
         if (typeof b.paid === 'boolean' && o.status === ST.CANCEL) return Promise.resolve({ ok: false, error: 'キャンセルした注文です' });
+        if (b.expect != null && Number(b.expect) !== o.total) return Promise.resolve({ ok: false, code: 'total', total: o.total, error: 'この注文の合計が ' + yen(o.total) + ' に変わっています。金額を確かめて、もう一度お会計してください' });
+        if (b.paid === true && b.expect != null && o.payState === PS.STORE_PAID) return Promise.resolve({ ok: false, code: 'paid', error: 'この注文は、もうお会計済みです' });
+        const pt = b.payType != null ? b.payType : o.storePay || '現金';
+        const tend = b.paid === true && pt === '現金' && b.tendered != null && b.tendered !== '' ? Math.floor(Number(b.tendered)) : null;
+        if (tend != null && !(tend >= o.total)) return Promise.resolve({ ok: false, error: 'お預かりが足りません（合計 ' + yen(o.total) + '・お預かり ' + yen(tend) + '）' });
         if (b.payType != null) o.storePay = b.payType;
-        if (typeof b.paid === 'boolean') o.payState = b.paid ? PS.STORE_PAID : PS.UNPAID;
-        return wait({ ok: true, order: o.id, payType: o.storePay, payState: o.payState });
+        if (typeof b.paid === 'boolean') { o.payState = b.paid ? PS.STORE_PAID : PS.UNPAID; o.tendered = tend; o.change = tend == null ? null : tend - o.total; }
+        return wait({ ok: true, order: o.id, payType: o.storePay, payState: o.payState, total: o.total, tendered: o.tendered, change: o.change });
       }
       if (b.action === 'made') {
         const n = (o.lines || []).length, op = b.line != null ? { line: Number(b.line), checked: !!b.checked } : { made: !!b.made };
@@ -4186,13 +4863,78 @@ function bind() {
   $('#prnSet').addEventListener('click', e => { if (e.target.id === 'prnSet') $('#prnSet').hidden = true; });
   $('#prnOn').addEventListener('click', () => prnSet({ on: !PR.cfg.on }));
   $('#prnWalk').addEventListener('click', () => prnSet({ walkin: !PR.cfg.walkin }));
+  $('#prnAuto').addEventListener('click', () => prnSet({ auto: PR.cfg.auto === false }));
+  $('#prnDrawer').addEventListener('click', () => prnSet({ drawer: !PR.cfg.drawer }));
+  $('#prnRcpt').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) prnSet({ receipt: b.dataset.v }); });
+  $('#prnRcptSample').addEventListener('click', () => { $('#prnSet').hidden = true; showPrev('レシートの見本', slipHtml(rcptModel(sampleRcptOrder(), 'receipt'))); });
+  $('#prnDrawerTest').addEventListener('click', () => {
+    if (DEMO) { toast('デモでは、ドロアに合図を送りません'); return; }
+    prnEnqueue({ id: 'drawer' }, { xml: '<epos-print xmlns="' + EPOS_NS + '">' + DRAWER_XML + '</epos-print>', label: 'ドロア', cb: r => toast(r.ok ? 'ドロアに「開けて」の合図を送りました。開いたか確かめてください' : 'ドロアに合図を送れませんでした：' + r.error, null, !r.ok) });
+  });
+  // レジ
+  $('#posItems').addEventListener('click', e => { const b = e.target.closest('[data-padd]'); if (b) posAdd(b.dataset.padd); });
+  $('#posLines').addEventListener('click', e => {
+    const o = e.target.closest('[data-popt]'); if (o) { posToggle(Number(o.dataset.popt), o.dataset.name); return; }
+    const st = e.target.closest('[data-pstep]'); if (st) posStep(Number(st.dataset.pstep), Number(st.dataset.d));
+  });
+  $('#posCps').addEventListener('click', e => {
+    const b = e.target.closest('[data-cp]'); if (!b) return;
+    P.coupon = b.dataset.cp && P.coupon !== b.dataset.cp ? b.dataset.cp : ''; posDirty();
+    const c = posCp();
+    if (c && (c.onePerPerson || c.firstOnly) && !/^0\d{9,10}$/.test(posPhone())) { $('#posMore').open = true; setTimeout(() => $('#posPhone').focus(), 60); }
+    renderPos();
+  });
+  $('#posChop').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { P.chop = b.dataset.c; posDirty(); renderPos(); } });
+  ['#posName', '#posPhone', '#posNote'].forEach(x => $(x).addEventListener('input', () => { posDirty(); renderPos(); }));
+  $('#posWhen').addEventListener('change', () => { posDirty(); renderPos(); });
+  $('#posMore').addEventListener('toggle', () => { if ($('#posMore').open) posWhenFill(); });
+  $('#posPay').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && !b.disabled) posCheckout(b.dataset.p); });
+  $('#posDues').addEventListener('click', e => { const b = e.target.closest('[data-pdue]'); if (b) posSettle(b.dataset.pdue); });
+  $('#posClear').addEventListener('click', async () => {
+    if (!posN() && !P.coupon) return;
+    if (posN() && !(await confirmBox('お会計を消しますか？', '入れた商品とクーポンが消えます。', '消す'))) return;
+    posReset(); renderPos();
+  });
+  $('#posHistBtn').addEventListener('click', openPosHist);
+  $('#phClose').addEventListener('click', () => { $('#posHist').hidden = true; });
+  $('#posHist').addEventListener('click', e => {
+    if (e.target.id === 'posHist') { $('#posHist').hidden = true; return; }
+    const r = e.target.closest('[data-hr]'), y = e.target.closest('[data-hy]');
+    const o = (r || y) && S.orders.find(x => x.id === (r ? r.dataset.hr : y.dataset.hy)); if (!o) return;
+    if (r) posPrint(o, 'receipt', { re: true });
+    else { $('#posHist').hidden = true; openRyo(o); }
+  });
+  $('#coMeth').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b || !P.co || P.busy) return; P.co.pay = b.dataset.p; P.co.err = ''; renderCo(); });
+  $('#coKeys').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) posKey(b.dataset.k); });
+  $('#coQuick').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b && P.co && !P.busy) { P.co.amt = String(Number(b.dataset.q)); P.co.err = ''; renderCo(); } });
+  $('#coBack').addEventListener('click', closeCo);
+  $('#coGo').addEventListener('click', posCommit);
+  $('#cdNext').addEventListener('click', closeCo);
+  $('#cdRcpt').addEventListener('click', () => { if (P.done) posPrint(P.done.o, 'receipt', P.done.printed ? { re: true } : null); });
+  $('#cdRyo').addEventListener('click', () => { if (P.done) openRyo(P.done.o); });
+  $('#ryoCancel').addEventListener('click', closeRyo);
+  $('#ryo').addEventListener('click', e => { if (e.target.id === 'ryo') closeRyo(); });
+  $('#ryoPrev').addEventListener('click', () => { if (P.ryo) showPrev('領収書の見本', slipHtml(rcptModel(P.ryo, 'ryo', ryoOpt()))); });
+  $('#ryoPrint').addEventListener('click', () => { if (!P.ryo) return; const o = P.ryo, opt = ryoOpt(); closeRyo(); posPrint(o, 'ryo', opt); });
+  $('#ryoName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#ryoFor').focus(); } });
+  // お会計の電卓：キーボードでも（数字・Backspace・Enter・Esc）
+  document.addEventListener('keydown', e => {
+    if ($('#posCo').hidden || !P.co || P.done || !$('#ryo').hidden || !$('#prnPrev').hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeCo(); return; }
+    if (P.co.pay !== '現金') { if (e.key === 'Enter') { e.preventDefault(); posCommit(); } return; }
+    if (/^\d$/.test(e.key)) { e.preventDefault(); posKey(e.key); }
+    else if (e.key === 'Backspace') { e.preventDefault(); posKey('BS'); }
+    else if (e.key === 'Enter') { e.preventDefault(); posCommit(); }
+  });
+  // ヘッダーの高さ（レジのお会計欄を、ヘッダーの下にとめるため）
+  if (window.ResizeObserver) { const hd = document.querySelector('.hd'); if (hd) new ResizeObserver(() => document.documentElement.style.setProperty('--hd-h', hd.offsetHeight + 'px')).observe(hd); }
   $('#prnIp').addEventListener('input', () => prnSet({ ip: $('#prnIp').value.trim() }));
   $('#prnProto').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) prnSet({ https: b.dataset.v === 'https' }); });
   $('#prnCopies').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) prnSet({ copies: Number(b.dataset.v) }); });
   $('#prnTest').addEventListener('click', () => {
     const t = { id: 'テスト', no: 0, date: S.today || jstNow().date, time: jstNow().hm, name: 'テスト', source: 'web', created: Date.now(), payMethod: '店頭払い', payState: PS.UNPAID, total: 1000, qty: 1, chopsticks: '必要',
       note: 'この紙が出たら設定は完了です', lines: [{ name: '土鍋ご飯の唐揚げ弁当', options: ['ご飯大盛り'], qty: 1 }] };
-    if (DEMO) { $('#ppBody').innerHTML = slipHtml(slipModel(t, true)); $('#prnSet').hidden = true; $('#prnPrev').hidden = false; return; }
+    if (DEMO) { $('#prnSet').hidden = true; showPrev('伝票の見本', slipHtml(slipModel(t, true))); return; }
     prnEnqueue(t, { test: true });
   });
   $('#prnSample').addEventListener('click', prnSample);

@@ -975,6 +975,7 @@ table.st.mini-t{min-width:480px}
 .slip-prev .tall{font-size:13.5px;display:block;transform:scaleY(1.9);transform-origin:top left;height:2.1em}
 .slip-prev .tall.c{transform-origin:top center}
 .slip-prev .rev{background:#111;color:#fff;display:inline-block;padding:0 6px}
+.slip-prev .tall .rev{line-height:1.08;margin-top:1px}
 .slip-prev .hr{border-top:1.5px dashed #888;margin:6px 0}
 .slip-prev .gap{height:10px}
 .slip-prev .cut{border-top:1.5px dotted #bbb;margin:14px -14px 0;position:relative}
@@ -1357,6 +1358,7 @@ table.st.mini-t{min-width:480px}
     <div class="fl"><span>つなぎ方</span><div class="seg2" id="prnProto"><button type="button" data-v="https">HTTPS（iPad）</button><button type="button" data-v="http">HTTP（Android・パソコン）</button></div></div>
     <div class="set-row"><div><b>注文の伝票を自動で印刷する</b><small>レジ専用のiPadではオフにします（伝票はキッチンのiPadから出ます。レシートは出せます）</small></div><button class="sw" id="prnAuto" type="button" aria-label="注文の伝票を自動で印刷する"></button></div>
     <div class="set-row"><div><b>店頭注文も印刷する</b><small>ダッシュボードで入れた注文。伝票番号を手で書かずにすみます</small></div><button class="sw" id="prnWalk" type="button" aria-label="店頭注文も印刷する"></button></div>
+    <div class="fl"><span>伝票のオプション<small>ご飯大盛り・十穀米など</small></span><div class="seg2" id="prnOpt"><button type="button" data-v="rev">白黒反転</button><button type="button" data-v="big">太字・大きく</button><button type="button" data-v="plain">ふつう</button></div></div>
     <div class="fl"><span>1注文の枚数</span><div class="seg2" id="prnCopies"><button type="button" data-v="1">1枚</button><button type="button" data-v="2">2枚（お客様用の控えも）</button></div></div>
     <div class="fl"><span>レジのレシート<small>レジの「お会計」のあと</small></span><div class="seg2" id="prnRcpt"><button type="button" data-v="auto">毎回自動で出す</button><button type="button" data-v="ask">ボタンを押したときだけ</button></div></div>
     <div class="set-row"><div><b>レシート・領収書にロゴを入れる</b><small>いちばん上に、いくしかのロゴを印刷します</small></div><button class="sw" id="prnLogo" type="button" aria-label="レシート・領収書にロゴを入れる"></button></div>
@@ -1874,7 +1876,7 @@ function goDate(ds) {
 const K_PRN = 'ikushika_kitchen_printer', K_PRINTED = 'ikushika_kitchen_printed';
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 // デモでは、この端末の本当の設定は読まない・書かない
-const PR = { cfg: Object.assign({ on: false, ip: '', https: isIOS(), walkin: true, copies: 1, since: 0, auto: true, receipt: 'auto', drawer: false, logo: true }, DEMO ? {} : store.get(K_PRN, {})), q: [], busy: false, err: '', retryAt: 0, lastOk: '', demoDone: {} };
+const PR = { cfg: Object.assign({ on: false, ip: '', https: isIOS(), walkin: true, copies: 1, since: 0, auto: true, receipt: 'auto', drawer: false, logo: true, optStyle: 'rev' }, DEMO ? {} : store.get(K_PRN, {})), q: [], busy: false, err: '', retryAt: 0, lastOk: '', demoDone: {} };
 const prnHost = () => String(PR.cfg.ip || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
 const prnValidHost = h => /^(\d{1,3}\.){3}\d{1,3}(:\d{1,5})?$/.test(h) || /^[a-z0-9][a-z0-9.-]*\.local(:\d{1,5})?$/i.test(h) || /^localhost(:\d{1,5})?$/.test(h);
 const prnOn = () => !!(PR.cfg.on && prnValidHost(prnHost()));
@@ -1935,9 +1937,14 @@ function slipModel(o, test, why) {
   if (c || o.phone) add([c, o.phone ? '電話 ' + o.phone : ''].filter(Boolean).join('　'));
   L.push({ hr: 1 });
   const lines = o.lines && o.lines.length ? o.lines : String(o.itemsText || '').split('\n').filter(Boolean).map(x => ({ name: x, options: [], qty: '' }));
+  const os = ['rev', 'big', 'plain'].indexOf(PR.cfg.optStyle) >= 0 ? PR.cfg.optStyle : 'rev';
   lines.forEach(l => {
     add((l.qty !== '' && l.qty != null ? '×' + l.qty + '  ' : '') + l.name, { dh: true, em: true });
-    if (l.options && l.options.length) add('    └ ' + l.options.join('・'));
+    const ops = l.options || [];
+    if (!ops.length) return;
+    // オプション（大盛り・十穀米など）：白黒反転（1つずつ・大きく）／太字・大きく／ふつう（小さく1行）
+    if (os === 'plain') add('    └ ' + ops.join('・'));
+    else ops.forEach(n => os === 'rev' ? L.push({ segs: [{ t: '    ' }, { t: ' ＋' + n + ' ', rev: true }], dh: true, em: true }) : add('    ＋' + n, { dh: true, em: true }));
   });
   L.push({ hr: 1 });
   if (kind === 'x') { add('合計 ' + yen(o.total || 0) + '（キャンセル）'); L.push({ hr: 1 }); add('受付 ' + (o.created ? md(jstDateOf(o.created)) + ' ' + hmOf(o.created) : '—') + (o.source ? '・' + srcLabel(o.source) : '')); return L; }
@@ -1967,6 +1974,7 @@ function slipXml(model, copies, pre) {
     if (l.logo) return '<image width="' + RCPT_LOGO.w + '" height="' + RCPT_LOGO.h + '" color="color_1" mode="mono">' + RCPT_LOGO.b64 + '</image><feed line="1"/>';
     if (l.hr) return '<text align="left" dw="false" dh="false" em="false" reverse="false">' + '-'.repeat(48) + '&#10;</text>';
     if (l.r != null) return padRow(l.l, l.r, l.dw ? 24 : 48).map(t => tx(t, l)).join('');
+    if (l.segs) return l.segs.map((g, i) => '<text align="left" dw="' + !!l.dw + '" dh="' + !!l.dh + '" em="' + !!l.em + '" reverse="' + !!g.rev + '">' + x(g.t) + (i === l.segs.length - 1 ? '&#10;' : '') + '</text>').join('');
     return tx(l.t, l);
   }).join('') + '<feed line="3"/><cut type="feed"/>';
   let body = '';
@@ -1980,6 +1988,7 @@ function slipHtml(model) {
     if (l.hr) return '<div class="hr"></div>';
     const cls = ['l', l.c ? 'c' : '', l.em ? 'em' : '', l.dw && l.dh ? 'big' : l.dh ? 'tall' : ''].join(' ');
     if (l.r != null) return '<div class="' + cls + ' lr"><span>' + esc(l.l) + '</span><span>' + esc(l.r) + '</span></div>';
+    if (l.segs) return '<div class="' + cls + '">' + l.segs.map(g => g.rev ? '<span class="rev">' + esc(g.t) + '</span>' : esc(g.t)).join('') + '</div>';
     return '<div class="' + cls + '">' + (l.rev ? '<span class="rev">' + esc(l.t) + '</span>' : esc(l.t)) + '</div>';
   }).join('') + '<div class="cut"></div></div>';
 }
@@ -2068,6 +2077,7 @@ function renderPrn() {
   $('#prnWalk').closest('.set-row').classList.toggle('dim', PR.cfg.auto === false);
   $('#prnDrawer').classList.toggle('on', !!PR.cfg.drawer);
   $('#prnLogo').classList.toggle('on', PR.cfg.logo !== false);
+  document.querySelectorAll('#prnOpt button').forEach(b => b.classList.toggle('on', b.dataset.v === (['rev', 'big', 'plain'].indexOf(PR.cfg.optStyle) >= 0 ? PR.cfg.optStyle : 'rev')));
   document.querySelectorAll('#prnRcpt button').forEach(b => b.classList.toggle('on', b.dataset.v === (PR.cfg.receipt === 'ask' ? 'ask' : 'auto')));
   $('#prnDrawerTest').hidden = !PR.cfg.drawer;
   document.querySelectorAll('#prnProto button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'https') === !!PR.cfg.https));
@@ -2098,7 +2108,7 @@ function showPrev(title, html) {
   $('#ppBody').innerHTML = html; $('#prnPrev').hidden = false;
 }
 function prnSample() {
-  const sample = S.orders.find(o => o.status === ST.NEW && o.lines && o.lines.length) || { id: '1205-012', no: 12, date: S.today || jstNow().date, time: '12:30', name: '堀切 花子', phone: '09012345678',
+  const sample = S.orders.find(o => o.status === ST.NEW && o.lines && o.lines.some(l => l.options && l.options.length)) || { id: '1205-012', no: 12, date: S.today || jstNow().date, time: '12:30', name: '堀切 花子', phone: '09012345678',
     created: Date.now() - 3600000, source: 'line', payMethod: '店頭払い', payState: PS.UNPAID, total: 2700, qty: 2, chopsticks: '必要', note: '温めなしでお願いします',
     cust: { n: 6, tier: 'regular' }, lines: [{ name: '土鍋ご飯の唐揚げ弁当', options: ['ご飯大盛り'], qty: 1 }, { name: '土鍋ご飯の豚の角煮弁当', options: ['十穀米に変更'], qty: 1 }] };
   $('#prnSet').hidden = true; showPrev('伝票の見本', slipHtml(slipModel(sample)));
@@ -4878,6 +4888,7 @@ function bind() {
   $('#prnAuto').addEventListener('click', () => prnSet({ auto: PR.cfg.auto === false }));
   $('#prnDrawer').addEventListener('click', () => prnSet({ drawer: !PR.cfg.drawer }));
   $('#prnLogo').addEventListener('click', () => prnSet({ logo: PR.cfg.logo === false }));
+  $('#prnOpt').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) prnSet({ optStyle: b.dataset.v }); });
   $('#prnRcpt').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) prnSet({ receipt: b.dataset.v }); });
   $('#prnRcptSample').addEventListener('click', () => { $('#prnSet').hidden = true; showPrev('レシートの見本', slipHtml(rcptModel(sampleRcptOrder(), 'receipt'))); });
   $('#prnDrawerTest').addEventListener('click', () => {

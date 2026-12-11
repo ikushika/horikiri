@@ -206,6 +206,19 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .prod .pt{font-size:22px;font-weight:800;text-align:right;min-width:36px}
 .prod .pr{font-size:12px;color:var(--sub);text-align:right;min-width:56px}
 .prod .pr b{color:var(--orange);font-size:15px}
+/* 仕込みの目安 */
+.prep{list-style:none;display:flex;flex-direction:column}
+.prep li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
+.prep li:first-child{border-top:0;padding-top:0}
+.prep .pn{font-weight:700;font-size:14px;line-height:1.35}
+.prep .ps{font-size:22px;font-weight:800;text-align:right;min-width:36px}
+.prep .pd{grid-column:1/-1;font-size:12px;color:var(--sub)}
+.prep .pd b{color:var(--ink)}
+.prep li.opt .pn{font-size:13px;color:#A3470A}
+.prep li.opt .ps{font-size:17px}
+.prep-h{font-size:12px;font-weight:800;color:var(--sub);margin:10px 0 2px}
+.prep-note{font-size:12px;color:var(--sub);line-height:1.6;margin-top:8px}
+.prep-note.warn{color:#A3470A}
 .prod .po{grid-column:1/-1;font-size:12px;color:#A3470A;display:flex;flex-wrap:wrap;gap:4px}
 .prod .po span{background:var(--orange-weak);border-radius:6px;padding:1px 7px;font-weight:700}
 .prod-empty{font-size:13px;color:var(--sub)}
@@ -517,14 +530,24 @@ body[data-view="pos"] .datenav{display:none}
 .pc-sum .tot{margin-top:2px}
 .pc-sum .tot span{font-size:16px;font-weight:800}
 .pc-sum .tot b{font-size:36px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
-.pc-pay{display:grid;grid-template-columns:1.1fr 1fr 1.25fr;gap:8px;margin-top:10px}
+/* 払い方の色（レジ・店頭注文・注文カード・お会計でそろえる） */
+:root{--pay-cash:var(--green);--pay-card:var(--blue);--pay-qr:#5B3FA8;--pay-em:#0B7F86}
+.pc-pay{display:grid;grid-template-columns:1.15fr 1fr 1fr 1.15fr;gap:6px;margin-top:10px}
 .pc-pay button{height:68px;border-radius:12px;font-weight:800;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;color:#fff;background:var(--green);padding:0 6px}
 .pc-pay button small{font-size:11.5px;font-weight:700;opacity:.9}
-.pc-pay button[data-p="カード"]{background:var(--blue)}
-.pc-pay button[data-p="QR・電子マネー"]{background:#5B3FA8;font-size:14.5px;letter-spacing:-.03em;white-space:nowrap}
+.pc-pay button[data-p="カード"]{background:var(--pay-card)}
+.pc-pay button[data-p="QR"]{background:var(--pay-qr)}
+.pc-pay button[data-p="電子マネー"]{background:var(--pay-em);font-size:15px;letter-spacing:-.04em;white-space:nowrap}
+#wkPay [data-p].on,#coMeth [data-p].on,.ptype-sel [data-pset].on{color:#fff}
+#wkPay [data-p="現金"].on,#coMeth [data-p="現金"].on,.ptype-sel [data-pset="現金"].on{background:var(--pay-cash);border-color:var(--pay-cash)}
+#wkPay [data-p="カード"].on,#coMeth [data-p="カード"].on,.ptype-sel [data-pset="カード"].on{background:var(--pay-card);border-color:var(--pay-card)}
+#wkPay [data-p="QR"].on,#coMeth [data-p="QR"].on,.ptype-sel [data-pset="QR"].on{background:var(--pay-qr);border-color:var(--pay-qr)}
+#wkPay [data-p="電子マネー"].on,#coMeth [data-p="電子マネー"].on,.ptype-sel [data-pset="電子マネー"].on{background:var(--pay-em);border-color:var(--pay-em)}
+#wkPay button,#coMeth button,.ptype-sel button{white-space:nowrap;letter-spacing:-.02em}
+.ptype-sel button{font-size:13px;padding:0 2px}
 .pc-pay button:active{transform:scale(.98)}
 .pc-pay button[disabled]{opacity:.3;pointer-events:none}
-@media (max-width:1000px){.pos-grid{grid-template-columns:minmax(0,1fr) 340px}.pos-items{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.pc-pay{grid-template-columns:1fr 1fr}.pc-pay button[data-p="QR・電子マネー"]{grid-column:1/-1;height:52px}}
+@media (max-width:1000px){.pos-grid{grid-template-columns:minmax(0,1fr) 340px}.pos-items{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.pc-pay{grid-template-columns:1fr 1fr}.pc-pay button{height:56px}}
 @media (max-width:700px){.pos-grid{grid-template-columns:1fr}.pos-cart{position:static;max-height:none}.pc-body{overflow:visible}.pc-foot{position:sticky;bottom:0;box-shadow:0 -6px 14px rgba(0,0,0,.06)}}
 /* お会計（電卓・Airペイ） */
 .co .modal-box{max-width:540px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 16px}
@@ -555,7 +578,8 @@ body[data-view="pos"] .datenav{display:none}
 .co-keys button.fn{font-size:16px;color:var(--sub)}
 .co-keys button svg.i{width:26px;height:26px;margin:auto}
 .co-amt{text-align:center;margin:18px 0 4px;padding:14px 10px;border-radius:14px;background:var(--blue-weak);color:var(--blue)}
-.co-amt.qr{background:#EDE7FB;color:#5B3FA8}
+.co-amt.qr{background:#EDE7FB;color:var(--pay-qr)}
+.co-amt.em{background:#E3F4F5;color:var(--pay-em)}
 .co-amt small{display:block;font-size:14px;font-weight:800}
 .co-amt b{display:block;font-size:66px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .co-steps{list-style:none;counter-reset:st;margin:12px 0 0;display:grid;gap:8px}
@@ -569,7 +593,9 @@ body[data-view="pos"] .datenav{display:none}
 .co-go{flex:2;background:var(--green);color:#fff;font-size:18px!important;flex-direction:column;gap:0;line-height:1.2}
 .co-go small{font-size:12.5px;font-weight:700;opacity:.9}
 .co-go:active{background:#17703D}
-.co-go.air{background:var(--blue)}
+.co-go.air{background:var(--pay-card)}
+.co-go.air.qr{background:var(--pay-qr)}
+.co-go.air.em{background:var(--pay-em)}
 .co-done{text-align:center}
 .cd-chg{margin:14px auto 4px;max-width:420px;border-radius:16px;background:var(--green-weak);color:var(--green);padding:10px 14px}
 .cd-chg small{display:block;font-size:15px;font-weight:800}
@@ -594,6 +620,9 @@ body[data-view="pos"] .datenav{display:none}
 .ph-list .ph-msg{color:var(--sub);font-size:13.5px;justify-content:center;padding:18px 0}
 .slip-prev .lr{display:flex;justify-content:space-between;gap:8px}
 .slip-prev .logo{margin:2px 0 8px}
+.slip-prev .qr{display:flex;justify-content:center;margin:4px 0 6px}
+.slip-prev .qr svg{width:120px;height:120px;display:block}
+.wk-cpbox{margin-top:2px}
 .slip-prev .logo img{display:block;width:100%;height:auto}
 #ryo,#posHist{z-index:85}
 #prnPrev{z-index:90}
@@ -1105,6 +1134,14 @@ table.st.mini-t{min-width:480px}
         </h2>
         <ul class="prod" id="prod"></ul>
       </div>
+      <div class="panel" id="prepPanel" hidden>
+        <h2>
+          <svg class="i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v5L4.5 18.5A2 2 0 0 0 6.3 21.5h11.4a2 2 0 0 0 1.8-3L14 8V3"/><path d="M7.5 14h9"/></svg>
+          <span id="prepTitle">仕込みの目安</span><small>予約＋見込み</small>
+        </h2>
+        <ul class="prep" id="prepList"></ul>
+        <p class="prep-note" id="prepNote"></p>
+      </div>
       <div class="panel">
         <h2>
           <svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -1221,7 +1258,7 @@ table.st.mini-t{min-width:480px}
             <div class="disc" id="posDiscRow" hidden><span id="posDiscL">クーポン</span><b class="num" id="posDisc"></b></div>
             <div class="tot"><span>合計</span><b class="num" id="posTotal">¥0</b></div>
           </div>
-          <div class="pc-pay" id="posPay"><button type="button" data-p="現金" disabled>現金<small>お預かりを入れる</small></button><button type="button" data-p="カード" disabled>カード<small>Airペイで決済</small></button><button type="button" data-p="QR・電子マネー" disabled>QR・電子マネー<small>Airペイで決済</small></button></div>
+          <div class="pc-pay" id="posPay"><button type="button" data-p="現金" disabled>現金<small>お預かり</small></button><button type="button" data-p="カード" disabled>カード<small>Airペイ</small></button><button type="button" data-p="QR" disabled>QR<small>Airペイ</small></button><button type="button" data-p="電子マネー" disabled>電子マネー<small>Airペイ</small></button></div>
         </div>
       </aside>
     </div>
@@ -1243,7 +1280,8 @@ table.st.mini-t{min-width:480px}
           <div class="rs-row"><span>開店時の準備金<small id="regFloatNote">前の日の「翌日準備金」が入ります</small></span><span class="yen-in"><input type="number" id="regFloat" inputmode="numeric" min="0" aria-label="開店時の準備金"><span>円</span></span></div>
           <div class="rs-row"><span>店頭払いの売上<small id="regStoreNote">受け渡し済みの注文</small></span><b class="num" id="regStore">—</b></div>
           <div class="rs-row sub"><span>うち カード<small id="regCardNote">0件</small></span><b class="num" id="regCard">¥0</b></div>
-          <div class="rs-row sub"><span>うち QR・電子マネー<small id="regQrNote">0件</small></span><b class="num" id="regQr">¥0</b></div>
+          <div class="rs-row sub"><span>うち QR<small id="regQrNote">0件</small></span><b class="num" id="regQr">¥0</b></div>
+          <div class="rs-row sub"><span>うち 電子マネー<small id="regEmNote">0件</small></span><b class="num" id="regEm">¥0</b></div>
           <div class="rs-row"><span>現金売上<small>払い方は、注文カードの「現金」を押すと変えられます</small></span><b class="num" id="regSales">¥0</b></div>
           <div class="rs-row total"><span>あるべき現金<small>開店時の準備金 ＋ 現金売上</small></span><b class="num" id="regExpected">¥0</b></div>
           <div class="rs-row"><span>レジの現金<small>左で数えた額</small></span><b class="num" id="regCash2">¥0</b></div>
@@ -1530,6 +1568,11 @@ table.st.mini-t{min-width:480px}
       <h4 class="wk-h">注文内容<small>大盛りなどのオプションは、行ごとに押して付けます</small></h4>
       <ul class="wk-lines" id="wkLines"></ul>
       <div class="wk-warn" id="wkWarn" hidden></div>
+      <div class="wk-cpbox" id="wkCpBox">
+        <h4 class="wk-h">クーポン<small id="wkCpHint">押すと合計から引きます</small></h4>
+        <div class="pos-cps" id="wkCps"></div>
+        <div class="pc-cpwarn" id="wkCpWarn" hidden></div>
+      </div>
       <h4 class="wk-h">受け取り</h4>
       <div class="wk-when">
         <div class="seg2" id="wkWhen"><button type="button" data-w="now" class="on">今すぐ（この場で待つ）</button><button type="button" data-w="later">あとで取りに来る</button></div>
@@ -1538,9 +1581,9 @@ table.st.mini-t{min-width:480px}
       <div class="wk-edwhen" id="wkEdWhen" hidden><input type="date" id="wkDate" aria-label="受け取りの日"><select id="wkEdTime" aria-label="受け取り時間"></select></div>
       <label class="wk-handed" id="wkHandedRow"><input type="checkbox" id="wkHanded"><span class="box" aria-hidden="true"></span><span><b>もうお渡しした</b><small>作り置きをその場でお渡ししたとき。「受け渡し済み」で登録します</small></span></label>
       <h4 class="wk-h" id="wkPayH">お支払い<small>レジ締めで現金売上を出すのに使います</small></h4>
-      <div class="seg2 wk-pay" id="wkPay"><button type="button" data-p="現金" class="on">現金</button><button type="button" data-p="カード">カード</button><button type="button" data-p="QR・電子マネー">QR・電子マネー</button></div>
+      <div class="seg2 wk-pay" id="wkPay"><button type="button" data-p="現金" class="on">現金</button><button type="button" data-p="カード">カード</button><button type="button" data-p="QR">QR</button><button type="button" data-p="電子マネー">電子マネー</button></div>
       <details class="wk-more" id="wkMore">
-        <summary>お名前・電話番号・お箸・備考・クーポン<small>なくてもOK</small></summary>
+        <summary>お名前・電話番号・お箸・備考<small>なくてもOK</small></summary>
         <div class="f2">
           <label class="fl"><span>お名前<small>任意</small></span><input type="text" id="wkName" maxlength="40" autocomplete="off" placeholder="例）堀切"></label>
           <label class="fl"><span>電話番号<small>任意</small></span><input type="tel" id="wkPhone" inputmode="tel" maxlength="15" autocomplete="off" placeholder="例）09012345678"></label>
@@ -1548,7 +1591,7 @@ table.st.mini-t{min-width:480px}
         <div class="wk-cust" id="wkCust" hidden aria-live="polite"></div>
         <div class="f2">
           <div class="fl"><span>お箸</span><div class="seg2" id="wkChop"><button type="button" data-c="必要" class="on">必要</button><button type="button" data-c="不要">不要</button></div></div>
-          <label class="fl"><span>クーポン<small>任意・1人1回のものは電話番号も</small></span><input type="text" id="wkCoupon" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例）LINE100"></label>
+          <input type="hidden" id="wkCoupon">
         </div>
         <label class="fl"><span>備考<small>任意</small></span><input type="text" id="wkNote" maxlength="300" autocomplete="off"></label>
       </details>
@@ -1571,7 +1614,7 @@ table.st.mini-t{min-width:480px}
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="coTitle">
     <div id="coPay">
       <div class="co-hd"><h3 id="coTitle">お会計</h3><span class="co-who" id="coWho"></span></div>
-      <div class="seg2 co-meth" id="coMeth"><button type="button" data-p="現金">現金</button><button type="button" data-p="カード">カード</button><button type="button" data-p="QR・電子マネー">QR・電子マネー</button></div>
+      <div class="seg2 co-meth" id="coMeth"><button type="button" data-p="現金">現金</button><button type="button" data-p="カード">カード</button><button type="button" data-p="QR">QR</button><button type="button" data-p="電子マネー">電子マネー</button></div>
       <div class="co-tot"><span>合計</span><b class="num" id="coTot"></b></div>
       <div id="coCash">
         <div class="co-disp"><span>お預かり</span><b class="num" id="coIn"></b></div>
@@ -1619,6 +1662,9 @@ table.st.mini-t{min-width:480px}
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastBtn" hidden></button></div>
 
+<script>/* qrcode-generator 1.4.4 (c) 2009 Kazuhiko Arase, MIT license — レシートの見本のQRコード用 */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
 <script>
 (function () {
 'use strict';
@@ -1857,6 +1903,7 @@ function apply(d) {
   detectNew();
   prnAuto();
   render();
+  loadPrep(PREP.date !== S.viewDate);
 }
 function goDate(ds) {
   if (!ds) return;
@@ -1971,6 +2018,7 @@ function slipXml(model, copies, pre) {
   const tx = (t, l) => '<text align="' + (l.c ? 'center' : 'left') + '" dw="' + !!l.dw + '" dh="' + !!l.dh + '" em="' + !!l.em + '" reverse="' + !!l.rev + '">' + x(t) + '&#10;</text>';
   const one = model.map(l => {
     if (l.gap) return '<feed line="1"/>';
+    if (l.qr) return '<text align="center"/><symbol type="qrcode_model_2" level="level_m" width="6" size="0">' + x(l.qr) + '</symbol><feed line="1"/>';
     if (l.logo) return '<image width="' + RCPT_LOGO.w + '" height="' + RCPT_LOGO.h + '" color="color_1" mode="mono">' + RCPT_LOGO.b64 + '</image><feed line="1"/>';
     if (l.hr) return '<text align="left" dw="false" dh="false" em="false" reverse="false">' + '-'.repeat(48) + '&#10;</text>';
     if (l.r != null) return padRow(l.l, l.r, l.dw ? 24 : 48).map(t => tx(t, l)).join('');
@@ -1981,10 +2029,20 @@ function slipXml(model, copies, pre) {
   for (let i = 0; i < Math.max(1, Math.min(3, copies || 1)); i++) body += one;
   return '<epos-print xmlns="' + EPOS_NS + '"><text lang="ja" smooth="true"/>' + (pre || '') + body + '</epos-print>';
 }
+// QRコードの見本（SVG）。紙にはプリンターが同じ内容のQRを作って印刷する
+function qrSvg(text) {
+  try {
+    const q = qrcode(0, 'M'); q.addData(String(text)); q.make();
+    const n = q.getModuleCount(), m = 2; let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + m) + ' ' + (r + m) + 'h1v1h-1z';
+    return '<svg viewBox="0 0 ' + (n + 2 * m) + ' ' + (n + 2 * m) + '" shape-rendering="crispEdges" role="img" aria-label="QRコード"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#111"/></svg>';
+  } catch (e) { return '<div class="l c">［QRコード］</div>'; }
+}
 function slipHtml(model) {
   return '<div class="slip-prev">' + model.map(l => {
     if (l.gap) return '<div class="gap"></div>';
     if (l.logo) return '<div class="logo"><img src="' + RCPT_LOGO.png + '" alt="いくしかのロゴ"></div>';
+    if (l.qr) return '<div class="qr">' + qrSvg(l.qr) + '</div>';
     if (l.hr) return '<div class="hr"></div>';
     const cls = ['l', l.c ? 'c' : '', l.em ? 'em' : '', l.dw && l.dh ? 'big' : l.dh ? 'tall' : ''].join(' ');
     if (l.r != null) return '<div class="' + cls + ' lr"><span>' + esc(l.l) + '</span><span>' + esc(l.r) + '</span></div>';
@@ -2341,7 +2399,7 @@ function card(o, now) {
     '<div class="c-sub">受付 ' + (o.created ? esc(md(jstDateOf(o.created)) + ' ' + hmOf(o.created)) : '—') + (o.source ? '・' + esc(srcLabel(o.source)) : '') + custPrev(o) + (prnOn() ? '<button type="button" class="c-prn" data-print="' + esc(o.id) + '"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>' + (prnPrinted()[o.id] ? '印刷済み・もう一度' : '印刷') + '</button>' : '') + '</div>' +
     '</article>';
 }
-const STORE_PAY = ['現金', 'カード', 'QR・電子マネー'];
+const STORE_PAY = ['現金', 'カード', 'QR', '電子マネー']; // 2026/12/11より前の「QR・電子マネー」はそのまま表示し、集計ではQRに入れる
 const ptOps = {}; // 払い方を送っている注文
 const paidOps = {}; // お会計済み／未払いを送っている注文
 async function sendPaid(id, paid) {
@@ -2408,6 +2466,7 @@ function jstDateOf(ms) {
 }
 function srcLabel(s) { return ({ qr: '店頭QR', line: 'LINE', ig: 'Instagram', google: 'Googleマップ', web: '検索・その他のWeb', store: '店頭で直接', other: 'その他' })[s] || s; }
 function renderSide() {
+  renderPrep();
   // 製造数
   const map = {};
   S.orders.filter(isValid).forEach(o => (o.lines || []).forEach((l, i) => {
@@ -2426,6 +2485,49 @@ function renderSide() {
   $('#days').innerHTML = ds.length ? ds.map(d => '<button class="day' + (d === S.viewDate ? ' on' : '') + '" data-date="' + esc(d) + '">' + esc((relDay(d, S.today) ? relDay(d, S.today) + ' ' : '') + md(d)) + '<b class="num">' + S.days[d] + '件</b></button>').join('') :
     '<span class="prod-empty">今日以降の予約はまだありません</span>';
   $('#sideNote').textContent = Math.round(POLL_MS / 1000) + '秒ごとに自動で更新しています。スプレッドシートで直接変えた内容も反映されます。';
+}
+/* ===== 仕込みの目安 =====
+ * 予約（今入っている注文）＋見込み（過去の同じ曜日に、今と同じ時刻より後に入った注文の平均）。今日以降の日を見ているときだけ
+ */
+const PREP = { date: '', at: 0, data: null, err: '', busy: false };
+async function loadPrep(force) {
+  const ds = S.viewDate;
+  if (!S.key || !ds || !S.today || ds < S.today) { renderPrep(); return; }
+  if (PREP.busy || (!force && PREP.date === ds && Date.now() - PREP.at < 5 * 60000)) return;
+  PREP.busy = true;
+  try {
+    const d = await apiGet({ action: 'prep', key: S.key, date: ds });
+    if (d && d.ok && Array.isArray(d.items)) { PREP.data = d; PREP.err = ''; }
+    else { PREP.data = null; PREP.err = d && d.error === '不明なリクエストです' ? 'old' : (d && d.error) || 'err'; }
+    PREP.date = ds; PREP.at = Date.now();
+  } catch (e) { if (PREP.date !== ds) { PREP.data = null; PREP.err = 'net'; PREP.date = ds; PREP.at = Date.now() - 4 * 60000; } }
+  finally { PREP.busy = false; }
+  renderPrep();
+}
+function renderPrep() {
+  const box = $('#prepPanel'); if (!box) return;
+  const ds = S.viewDate, show = !!(S.today && ds && ds >= S.today && PREP.date === ds && (PREP.data || PREP.err));
+  box.hidden = !show; if (!show) return;
+  const tm = addDays(S.today, 1);
+  $('#prepTitle').textContent = (ds === S.today ? '今日' : ds === tm ? '明日' : md(ds)) + 'の仕込みの目安';
+  const d = PREP.data;
+  if (!d) {
+    $('#prepList').innerHTML = '';
+    $('#prepNote').className = 'prep-note warn';
+    $('#prepNote').textContent = PREP.err === 'old' ? '仕込みの目安を出すには、Code.gs を新しくしてください。' : '仕込みの目安を読み込めませんでした。少しあとで自動でやり直します。';
+    return;
+  }
+  const row = (x, opt) => '<li' + (opt ? ' class="opt"' : '') + '><span class="pn">' + (opt ? '' : dotHtml(colorOf({ id: x.id, name: x.name }))) + esc(x.name) + '</span><b class="ps num">' + x.suggest + '</b>' +
+    '<span class="pd">予約 <b class="num">' + x.reserved + '</b> ＋ 見込み <b class="num">' + x.expect + '</b></span></li>';
+  $('#prepList').innerHTML = !d.items.length ? '<li class="prod-empty">予約も、同じ曜日の実績もまだありません</li>' :
+    d.items.map(x => row(x)).join('') + (d.options.length ? '<li class="prep-h" style="display:block;border:0;padding:0">オプション</li>' + d.options.map(x => row(x, true)).join('') : '');
+  const wdn = '日月火水木金土'.charAt(d.weekday);
+  const note = [];
+  if (!d.open) note.push('この日は休みの日です。');
+  note.push(d.basis.length ? '見込み＝これから入りそうな数。過去の' + wdn + '曜日（' + d.basis.map(md).join('・') + '）に、今と同じ時刻より後に入った注文の平均です。' :
+    '過去の' + wdn + '曜日の実績がまだないので、入っている予約の数だけです。');
+  $('#prepNote').className = 'prep-note' + (d.open ? '' : ' warn');
+  $('#prepNote').textContent = note.join('');
 }
 function renderSync() {
   const el = $('#sync'); if (!el) return;
@@ -3515,6 +3617,30 @@ function walkMode(edit) {
     'お店に買いに来たお客さまの注文です。お名前・電話番号はなくても登録できます。登録すると番号が出るので、伝票に書いてください。';
   $('#wkLock').hidden = true; $('#wkHist').hidden = true; $('#wkCoupon').disabled = false;
 }
+// 店頭注文・修正のクーポン：レジと同じく、今日使えるクーポンから選ぶ（修正のときは、その注文のクーポンが期限切れでも出す）
+const wkCp = () => { const v = $('#wkCoupon').value; return v ? (P.coupons || []).find(c => c.code === v) || { code: v, label: v, type: 'amount', value: 0, minTotal: 0, gone: true } : null; };
+function wkCpProblem(sub) {
+  const cp = wkCp(); if (!cp || cp.gone || W.edit) return '';
+  if (sub < (cp.minTotal || 0)) return '「' + cp.label + '」は ' + yen(cp.minTotal) + ' 以上で使えます（あと ' + yen(cp.minTotal - sub) + '）。クーポンを外すか、商品を足してください';
+  if ((cp.onePerPerson || cp.firstOnly) && !/^0\d{9,10}$/.test($('#wkPhone').value.replace(/[^\d]/g, ''))) return '「' + cp.label + '」は' + (cp.firstOnly ? 'はじめてご注文の方限定' : 'お1人様1回まで') + 'のクーポンです。下の「お名前・電話番号…」に、お客様の電話番号を入れてください';
+  return '';
+}
+function renderWkCps(sub) {
+  const cur = $('#wkCoupon').value, cp = wkCp(), dis = $('#wkCoupon').disabled, n = W.lines.reduce((t, l) => t + l.qty, 0);
+  const list = (P.coupons || []).slice();
+  if (cp && cp.gone) list.push(cp);
+  $('#wkCps').innerHTML = !P.coupons && !cp ? '<span class="pcp-msg">' + (P.menuAt || W.menu ? 'クーポンを選ぶには、Code.gs を新しくしてください' : 'クーポンを読み込んでいます…') + '</span>' :
+    !list.length ? '<span class="pcp-msg">今日使えるクーポンはありません（クーポンタブで「使える」にしたものが出ます）</span>' :
+    '<button type="button" class="pcp' + (!cur ? ' on' : '') + '" data-wcp=""' + (dis ? ' disabled' : '') + '>なし<small>クーポンなし</small></button>' + list.map(c => {
+      const short = !W.edit && n > 0 && sub < (c.minTotal || 0);
+      const cond = c.gone ? '今は使えないクーポン' : [cpVal(c), c.minTotal ? yen(c.minTotal) + '以上' : '', c.firstOnly ? 'はじめての方' : c.onePerPerson ? '1人1回' : ''].filter(Boolean).join('・');
+      return '<button type="button" class="pcp' + (cur === c.code ? ' on' : '') + '" data-wcp="' + esc(c.code) + '"' + (dis || (short && cur !== c.code) ? ' disabled' : '') + '>' + esc(c.label) + '<small>' + esc(cond) + '</small></button>';
+    }).join('');
+  const prob = n ? wkCpProblem(sub) : '';
+  $('#wkCpWarn').hidden = !prob; $('#wkCpWarn').textContent = prob;
+  $('#wkCpHint').textContent = W.edit ? '外す・変えると、合計が計算し直されます' : '押すと合計から引きます';
+  return prob;
+}
 const PLUS_SVG = '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', MINUS_SVG = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>';
 // 送信ID：同じ内容で押し直したときは2重に登録しない。内容を変えたら新しいIDに
 function walkDirty() { W.rid = 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); if (W.edit) W.edit.dirty = true; }
@@ -3631,7 +3757,7 @@ async function closeWalkAsk() {
 async function loadWalkMenu() {
   try {
     const d = await apiGet({ action: 'menu', key: S.key });
-    if (d && d.ok && Array.isArray(d.items)) { W.menu = d.items; W.menuErr = ''; }
+    if (d && d.ok && Array.isArray(d.items)) { W.menu = d.items; W.menuErr = ''; P.coupons = Array.isArray(d.coupons) ? d.coupons : null; P.rcpt = d.receipt || P.rcpt; P.menuAt = Date.now(); }
     else if (d && (d.code === 'badkey' || d.code === 'nokey')) { closeWalk(); showStart(d.error); return; }
     else if (!W.menu) W.menuErr = d && d.code === 'oldgas' ? OLD_GAS : (d && d.error) || 'メニューを読み込めませんでした';
   } catch (e) { if (!W.menu) W.menuErr = 'メニューを読み込めませんでした。通信を確かめて、開き直してください'; }
@@ -3733,9 +3859,10 @@ function renderWalk() {
   document.querySelectorAll('#wkPay [data-p]').forEach(b => { b.classList.toggle('on', b.dataset.p === W.pay); b.setAttribute('aria-pressed', b.dataset.p === W.pay); });
   const n = W.lines.reduce((t, l) => t + l.qty, 0);
   const handedNow = W.when === 'now' && $('#wkHanded').checked;
-  $('#wkSave').disabled = !n || W.busy || !W.menu;
-  $('#wkUnpaid').disabled = !n || W.busy || !W.menu || handedNow;
-  $('#wkSave').innerHTML = W.busy && W.paying === true ? '<b>登録しています…</b>' : '<b>支払い済み</b><small class="num">' + (n ? yen(wkTotal()) + '・' + n + '個' : '商品を選んでください') + '</small>';
+  const sub0 = wkTotal(), cp0 = wkCp(), disc0 = cp0 && !cp0.gone ? cpDisc(cp0, sub0) : 0, cpProb = renderWkCps(sub0);
+  $('#wkSave').disabled = !n || W.busy || !W.menu || !!cpProb;
+  $('#wkUnpaid').disabled = !n || W.busy || !W.menu || handedNow || !!cpProb;
+  $('#wkSave').innerHTML = W.busy && W.paying === true ? '<b>登録しています…</b>' : '<b>支払い済み</b><small class="num">' + (n ? yen(sub0 - disc0) + '・' + n + '個' + (disc0 ? '（クーポン −' + yen(disc0) + '）' : '') : '商品を選んでください') + '</small>';
   $('#wkUnpaid').innerHTML = W.busy && W.paying === false ? '<b>登録しています…</b>' : '<b>未払い</b><small>' + (handedNow ? 'お渡し済みは選べません' : 'あとでお会計') + '</small>';
   $('#wkUnpaid').title = handedNow ? 'もうお渡ししたときは、支払い済みで登録します' : '受け取りのときにお会計する';
   if (E) {
@@ -3995,14 +4122,14 @@ function renderCo() {
     $('#coQuick').innerHTML = '<button type="button" class="just" data-q="' + tot + '">ちょうど</button>' + quickAmts(tot).map(v => '<button type="button" class="num" data-q="' + v + '">' + yen(v) + '</button>').join('');
     document.querySelectorAll('#coKeys button, #coQuick button').forEach(b => { b.disabled = P.busy; });
   } else {
-    $('#coAmtBox').classList.toggle('qr', C.pay !== 'カード');
+    $('#coAmtBox').classList.toggle('qr', C.pay === 'QR'); $('#coAmtBox').classList.toggle('em', C.pay === '電子マネー');
     $('#coAmtL').textContent = PAY_APP + 'に入れる金額';
     $('#coAmt').textContent = yen(tot); $('#coAmt2').textContent = tot.toLocaleString('ja-JP') + '円';
-    $('#coMethL').textContent = C.pay === 'カード' ? 'カード' : 'QR・電子マネー';
+    $('#coMethL').textContent = C.pay;
   }
   $('#coErr').hidden = !C.err; $('#coErr').textContent = C.err || '';
   const go = $('#coGo');
-  go.disabled = !ready; go.classList.toggle('air', !cash);
+  go.disabled = !ready; go.classList.toggle('air', !cash); go.classList.toggle('qr', C.pay === 'QR'); go.classList.toggle('em', C.pay === '電子マネー');
   go.innerHTML = P.busy ? '<span>登録しています…</span>' : cash ? '<span>お会計する</span><small class="num">' + (amt != null && amt >= tot ? 'お釣り ' + yen(amt - tot) : 'お預かりを入れてください') + '</small>' :
     '<span>決済できた</span><small>' + PAY_APP + 'で決済が済んでから押す</small>';
   $('#coBack').innerHTML = cash ? '<span>戻る</span>' : '<span>戻る</span><small>決済しなかったとき</small>';
@@ -4156,6 +4283,7 @@ function rcptModel(o, kind, opt) {
   L.push({ hr: 1 });
   if (red && lines.length) add('※は軽減税率（' + rate + '%）対象です');
   if (I.note) { L.push({ gap: 1 }); sentLines(I.note, 48).forEach(x => add(x, { c: true })); }
+  if (I.qrUrl && /^https?:\/\//.test(I.qrUrl)) { L.push({ gap: 1 }); if (I.qrNote) sentLines(I.qrNote, 48).forEach(x => add(x, { c: true, em: true })); L.push({ qr: I.qrUrl }); }
   return L;
 }
 function posPrint(o, kind, opt, drawer) {
@@ -4225,13 +4353,13 @@ function regFill(f) {
 }
 // 店頭払いの売上（受け渡し済み）と、うちカード・QR。サーバーの regCash_ と同じ考え方
 function regCashFrom(list) {
-  const c = { store: 0, storeCount: 0, card: 0, cardCount: 0, qr: 0, qrCount: 0, pending: 0, pendingCount: 0, online: 0, onlineCount: 0 };
+  const c = { store: 0, storeCount: 0, card: 0, cardCount: 0, qr: 0, qrCount: 0, emoney: 0, emoneyCount: 0, pending: 0, pendingCount: 0, online: 0, onlineCount: 0 };
   list.forEach(o => {
     if (o.status === ST.CANCEL) return;
     if (o.payMethod === '店頭払い') {
       if (!storePaid(o)) { c.pending += o.total; c.pendingCount++; return; }
       c.store += o.total; c.storeCount++;
-      if (o.storePay === 'カード') { c.card += o.total; c.cardCount++; } else if (o.storePay === 'QR・電子マネー') { c.qr += o.total; c.qrCount++; }
+      if (o.storePay === 'カード') { c.card += o.total; c.cardCount++; } else if (o.storePay === 'QR' || o.storePay === 'QR・電子マネー') { c.qr += o.total; c.qrCount++; } else if (o.storePay === '電子マネー') { c.emoney += o.total; c.emoneyCount++; }
     } else if (o.payState === PS.PAID) { c.online += o.total; c.onlineCount++; }
   });
   return c;
@@ -4249,7 +4377,7 @@ function regCalc() {
   const cash = counts.reduce((t, n, i) => t + n * DEN[i], 0);
   counts.forEach((n, i) => { const el = $('#denSub' + i); el.textContent = yen(n * DEN[i]); el.classList.toggle('zero', !n); });
   const c = regStore(), store = c ? c.store : 0;
-  const float = regInt(f.float), cashless = c ? (c.card || 0) + (c.qr || 0) : 0, next = regInt(f.nextFloat);
+  const float = regInt(f.float), cashless = c ? (c.card || 0) + (c.qr || 0) + (c.emoney || 0) : 0, next = regInt(f.nextFloat);
   const sales = Math.max(0, store - cashless), expected = float + sales, diff = cash - expected, collect = cash - next, counted = cash > 0;
   $('#regCash').textContent = yen(cash); $('#regCash2').textContent = yen(cash);
   $('#regStore').textContent = c ? yen(store) : '—';
@@ -4257,6 +4385,7 @@ function regCalc() {
   const minus = v => v ? '−' + yen(v) : yen(0);
   $('#regCard').textContent = c ? minus(c.card || 0) : '—'; $('#regCardNote').textContent = c ? (c.cardCount || 0) + '件' : '';
   $('#regQr').textContent = c ? minus(c.qr || 0) : '—'; $('#regQrNote').textContent = c ? (c.qrCount || 0) + '件' : '';
+  $('#regEm').textContent = c ? minus(c.emoney || 0) : '—'; $('#regEmNote').textContent = c ? (c.emoneyCount || 0) + '件' : '';
   $('#regSales').textContent = yen(sales); $('#regExpected').textContent = yen(expected);
   $('#regDiff').className = 'rs-diff' + (!counted ? '' : diff === 0 ? ' ok' : diff > 0 ? ' over' : ' short');
   $('#regDiffV').textContent = counted ? signYen(diff) : '—';
@@ -4610,11 +4739,23 @@ const Demo = (function () {
     sales: sales,
     menu: () => wait(Object.assign({}, menuData(), {
       coupons: promoData().coupons.filter(c => c.active && (!c.start || c.start <= jstNow().date) && (!c.end || c.end >= jstNow().date)).map(c => ({ code: c.code, label: c.label, type: c.type, value: c.value, minTotal: c.minTotal, onePerPerson: c.onePerPerson, firstOnly: c.firstOnly, maxUses: c.maxUses, end: c.end })),
-      receipt: { storeName: '土鍋ご飯いくしか 堀切', postal: '124-0006', address: '東京都葛飾区堀切4-8-11 金井ビル1F', tel: '', invoiceNo: '', taxRate: 8, note: 'ありがとうございました。またのお越しをお待ちしております。' } })),
+      receipt: { storeName: '土鍋ご飯いくしか 堀切', postal: '124-0006', address: '東京都葛飾区堀切4-8-11 金井ビル1F', tel: '', invoiceNo: '', taxRate: 8, note: 'ありがとうございました。またのお越しをお待ちしております。',
+        qrUrl: 'https://lin.ee/5upn3PO', qrNote: 'LINE友だち追加で、お得なクーポンが届きます' } })),
     promo: () => wait(promoData()),
     get(p) {
       if (!orders) init();
       if (p.action === 'register') return wait(regPayload(p.date || jstNow().date));
+      if (p.action === 'prep') { // デモ：予約はデモの注文から、見込みは見本の数
+        const ds = p.date || jstNow().date, items = {}, opts = {}, wd0 = (() => { const a = ds.split('-').map(Number); return new Date(Date.UTC(a[0], a[1] - 1, a[2])).getUTCDay(); })();
+        orders.filter(o => o.date === ds && isValid(o)).forEach(o => (o.lines || []).forEach(l => {
+          const k = l.name, it = items[k] || (items[k] = { id: l.id, name: l.name, reserved: 0 }); it.reserved += l.qty;
+          (l.options || []).forEach(x => { const q = opts[x] || (opts[x] = { name: x, reserved: 0 }); q.reserved += l.qty; });
+        }));
+        menuData().items.filter(m => m.visible !== false).forEach((m, i) => { const it = items[m.name] || (items[m.name] = { id: m.id, name: m.name, reserved: 0 }); it.expect = [4, 2, 3, 1, 2, 1][i % 6]; });
+        const list = Object.keys(items).map(k => Object.assign({ expect: 0 }, items[k])).map(x => Object.assign(x, { suggest: x.reserved + x.expect })).filter(x => x.suggest > 0).sort((a, b) => b.suggest - a.suggest);
+        const ol = Object.keys(opts).map(k => Object.assign(opts[k], { expect: 1, suggest: opts[k].reserved + 1 }));
+        return wait({ ok: true, date: ds, today: jstNow().date, weekday: wd0, open: true, basis: [7, 14, 21, 28].map(n => addDays(ds, -n)), items: list, options: ol });
+      }
       if (p.action === 'customer') {
         const ph = phk(p.phone), t = jstNow().date;
         if (custCfg.exclude.indexOf(ph) >= 0) return wait({ ok: true, excluded: true, regular: custCfg.regular });
@@ -4878,7 +5019,14 @@ function bind() {
   ['#wkName', '#wkPhone', '#wkCoupon', '#wkNote'].forEach(x => $(x).addEventListener('input', walkDirty));
   ['#wkDate', '#wkEdTime'].forEach(x => $(x).addEventListener('change', walkDirty));
   $('#wkEditSave').onclick = () => editSave(false);
-  $('#wkCoupon').addEventListener('input', () => { if (W.edit) renderWalk(); });
+  $('#wkCps').addEventListener('click', e => {
+    const b = e.target.closest('[data-wcp]'); if (!b || b.disabled) return;
+    $('#wkCoupon').value = b.dataset.wcp && $('#wkCoupon').value !== b.dataset.wcp ? b.dataset.wcp : ''; walkDirty();
+    const c = wkCp();
+    if (c && !c.gone && (c.onePerPerson || c.firstOnly) && !/^0\d{9,10}$/.test($('#wkPhone').value.replace(/[^\d]/g, ''))) { $('#wkMore').open = true; setTimeout(() => $('#wkPhone').focus(), 60); }
+    renderWalk();
+  });
+  $('#wkPhone').addEventListener('input', () => renderWalk());
   $('#wkPhone').addEventListener('input', wkCustInput);
   $('#prnOpenSet').addEventListener('click', openPrnSet);
   $('#prnClose').addEventListener('click', () => { $('#prnSet').hidden = true; });

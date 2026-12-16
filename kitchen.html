@@ -345,6 +345,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .wl-step button:active{background:var(--line)}
 .wl-step b{min-width:36px;text-align:center;font-size:21px;font-weight:800}
 .wk-warn{margin-top:8px;background:var(--yellow);border:1px solid #EAD891;color:#6B4E00;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;line-height:1.6}
+.mi-short{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-top:1px}
 .wk-when{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .wk-daypick{margin-top:10px;padding:12px;border:1.5px solid var(--ink);border-radius:12px;background:#fff}
 .wk-days{display:flex;flex-wrap:wrap;gap:6px}
@@ -1472,6 +1473,7 @@ table.st.mini-t{min-width:480px}
       </div>
     </div>
     <label class="fl"><span>商品名</span><input type="text" id="meName" maxlength="40" autocomplete="off"></label>
+    <label class="fl"><span>通し名<small>キッチンの伝票に出す短い名前（例：焼き魚）。空なら商品名のまま。注文ページ・レシートは商品名</small></span><input type="text" id="meShort" maxlength="20" autocomplete="off" placeholder="例）焼き魚"></label>
     <div class="f2">
       <label class="fl"><span>販売価格<small>税込</small></span><input type="number" id="mePrice" inputmode="numeric" min="0" max="99999"></label>
       <label class="fl"><span>1日の上限数<small>0 なら制限なし</small></span><input type="number" id="meLimit" inputmode="numeric" min="0" max="999"></label>
@@ -1921,6 +1923,7 @@ function apply(d) {
   });
   S.ordersDate = d.date;
   if (d.colors) S.colors = d.colors;
+  if (d.shortNames) S.short = d.shortNames;
   S.recent = d.recent || [];
   S.days = d.days || {};
   if (d.controls && !S.ctlBusy) S.controls = d.controls;
@@ -2005,6 +2008,14 @@ function prnMark(id, key, by) {
 const prnUrl = () => (PR.cfg.https ? 'https://' : 'http://') + prnHost() + '/cgi-bin/epos/service.cgi?devid=local_printer&timeout=10000';
 
 /** 伝票の中身（行ごとの文字と飾り）。XML（プリンター）と見本（画面）の両方に使う */
+// 通し名：キッチンの伝票に出す短い名前（メニューの「通し名」。空なら商品名のまま）。お客様に渡すレシート・領収書は商品名
+const shortFrom = items => { const o = { byId: {}, byName: {} }; (items || []).forEach(m => { if (m.short && m.short !== m.name) { o.byId[m.id] = m.short; o.byName[m.name] = m.short; } }); return o; };
+const slipName = l => { const sn = S.short || {}; return (sn.byId && l.id && sn.byId[l.id]) || (sn.byName && sn.byName[l.name]) || l.name; };
+// 文の中の商品名も通し名に（変更の内容・明細の文字）。長い名前から置きかえる
+function slipText(t) {
+  const bn = (S.short && S.short.byName) || {};
+  return Object.keys(bn).sort((a, b) => b.length - a.length).reduce((v, n) => v.split(n).join(bn[n]), String(t));
+}
 function slipModel(o, test, why) {
   const today = S.today || jstNow().date, tm = addDays(today, 1);
   const L = [], add = (t, f) => L.push(Object.assign({ t: String(t) }, f || {}));
@@ -2028,7 +2039,7 @@ function slipModel(o, test, why) {
     add(' 注文変更（' + rev + '回目） ', { c: true, dh: true, em: true, rev: true });
     add('前の伝票は捨てて、こちらで作ってください', { c: true });
     const last = o.lastChange || String(o.history || '').split('\n').filter(Boolean).pop() || '', m = last.match(/^(\d\d\/\d\d \d\d:\d\d) (.*)$/);
-    if (last) { add('変更 ' + (m ? m[1] : ''), { em: true }); (m ? m[2] : last).split('、').forEach(x => add('・' + x)); }
+    if (last) { add('変更 ' + (m ? m[1] : ''), { em: true }); (m ? m[2] : last).split('、').forEach(x => add('・' + slipText(x))); }
   }
   if (kind !== 'n' || rev > 0 || why === 'paid') L.push({ hr: 1 });
   if (o.source === 'store') add(' 店頭 ' + (o.no || shortNo(o.id)) + '番 ', { c: true, dw: true, dh: true, em: true, rev: true });
@@ -2040,10 +2051,10 @@ function slipModel(o, test, why) {
   if (o.name || o.source !== 'store') add((o.name || 'お名前なし') + ' 様', { dh: true, em: true });
   if (c || o.phone) add([c, o.phone ? '電話 ' + o.phone : ''].filter(Boolean).join('　'));
   L.push({ hr: 1 });
-  const lines = o.lines && o.lines.length ? o.lines : String(o.itemsText || '').split('\n').filter(Boolean).map(x => ({ name: x, options: [], qty: '' }));
+  const lines = o.lines && o.lines.length ? o.lines : String(o.itemsText || '').split('\n').filter(Boolean).map(x => ({ name: slipText(x), options: [], qty: '' }));
   const os = ['rev', 'big', 'plain'].indexOf(PR.cfg.optStyle) >= 0 ? PR.cfg.optStyle : 'rev';
   lines.forEach(l => {
-    add((l.qty !== '' && l.qty != null ? '×' + l.qty + '  ' : '') + l.name, { dh: true, em: true });
+    add((l.qty !== '' && l.qty != null ? '×' + l.qty + '  ' : '') + slipName(l), { dh: true, em: true });
     const ops = l.options || [];
     if (!ops.length) return;
     // オプション（大盛り・十穀米など）：白黒反転（1つずつ・大きく）／太字・大きく／ふつう（小さく1行）
@@ -2829,6 +2840,7 @@ async function loadMenu() {
   finally { $('#mList').classList.remove('loading'); }
 }
 function renderMenu() {
+  if (S.mdata && S.mdata.items && S.mdata.items.some(m => 'short' in m)) S.short = shortFrom(S.mdata.items); // 保存した通し名を、次の伝票からすぐ使う
   const d = S.mdata; if (!d) return;
   const n = d.items.length;
   $('#mList').innerHTML = n ? d.items.map((m, i) => {
@@ -2836,7 +2848,7 @@ function renderMenu() {
     const tags = (!m.visible ? '<span class="hide">注文ページに出していません</span>' : '') + (m.soldOut ? '<span class="sold">販売停止中</span>' : '') +
       (m.badges || []).map(b => '<span>' + esc(b) + '</span>').join('') + (m.options.length ? '<span>オプション ' + m.options.length + '</span>' : '');
     return '<li class="mi' + (m.visible ? '' : ' off') + '"><div class="mi-ph"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')"' : '') + '>' + (img ? '' : POT_SVG) + '</div>' +
-      '<div class="mi-b"><b>' + dotHtml(m.color || m.autoColor || '') + esc(m.name) + '</b><div class="mi-p num">' + yen(m.price) + '</div>' +
+      '<div class="mi-b"><b>' + dotHtml(m.color || m.autoColor || '') + esc(m.name) + '</b>' + (m.short ? '<small class="mi-short">伝票：' + esc(m.short) + '</small>' : '') + '<div class="mi-p num">' + yen(m.price) + '</div>' +
       '<div class="mi-c' + (m.cost == null ? ' none' : '') + '">' + (m.cost == null ? '原価が未登録です' : '原価 ' + yen(Math.round(m.cost)) + '・原価率 ' + costRate(m.cost, m.price) + '%') + '</div>' +
       (tags ? '<div class="mi-tags">' + tags + '</div>' : '') + '</div>' +
       '<div class="mi-acts"><button type="button" data-mmove="-1" data-id="' + esc(m.id) + '" aria-label="上へ"' + (i === 0 ? ' disabled' : '') + '>' + UP_SVG + '</button>' +
@@ -2879,6 +2891,7 @@ function openMenuEdit(id) {
   ME = { id: m ? m.id : '', photo: null, image: m ? (m.image || THUMBS[m.id] || '') : '', visible: m ? m.visible : true, category: m ? m.category : 'お弁当', color: m ? (m.color || '') : '', autoColor: m ? (m.autoColor || '') : '' };
   $('#meTitle').textContent = m ? '商品を編集' : '商品を追加';
   $('#meName').value = m ? m.name : '';
+  $('#meShort').value = m ? (m.short || '') : '';
   $('#mePrice').value = m ? m.price : '';
   $('#meLimit').value = m && m.dailyLimit ? m.dailyLimit : '';
   $('#meDesc').value = m ? m.desc : '';
@@ -2922,7 +2935,7 @@ async function saveMenuEdit() {
   const opts = [...$('#meOpts').querySelectorAll('.opt-row')].map(r => { const i = r.querySelectorAll('input'); return { name: i[0].value.trim(), price: Math.round(num0(i[1].value)) }; }).filter(o => o.name);
   const costV = $('#meCost').value.trim();
   if (costV !== '' && !(Number(costV) >= 0)) { toast('原価は0以上の数字で入れてください', null, true); $('#meCost').focus(); return; }
-  const item = { id: ME.id, category: ME.category, name: name, price: Math.round(Number(price)), dailyLimit: Math.max(0, Math.round(num0($('#meLimit').value))), desc: $('#meDesc').value.trim(), options: opts, badges: $('#meBadges').value.trim(), visible: ME.visible, cost: costV, color: ME.color || '' };
+  const item = { id: ME.id, category: ME.category, name: name, short: $('#meShort').value.trim(), price: Math.round(Number(price)), dailyLimit: Math.max(0, Math.round(num0($('#meLimit').value))), desc: $('#meDesc').value.trim(), options: opts, badges: $('#meBadges').value.trim(), visible: ME.visible, cost: costV, color: ME.color || '' };
   const btn = $('#meSave'); btn.disabled = true; btn.textContent = '保存中…';
   try {
     let d = await postTab({ action: 'menu', op: 'save', item: item });

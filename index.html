@@ -251,6 +251,8 @@ img{display:block;max-width:100%}
 .cmp.best .rec{display:inline-block;font-size:10.5px;font-weight:700;background:#E9C79A;color:var(--ink);border-radius:4px;padding:0 6px;margin-bottom:6px}
 .delivery-actions{display:grid;gap:10px;margin-top:16px}
 .delivery-actions .btn{height:50px;font-size:15px}
+.dlv-apps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlv-apps .btn{padding:0 10px;white-space:nowrap}
 .delivery-actions .btn svg{width:16px;height:16px}
 
 /* marquee */
@@ -799,7 +801,7 @@ const DEMO = {
     hoursText: '11:00〜19:00', holidayText: '',
     notice: '', notes: 'ご注文確定後の変更・キャンセルはお電話でご連絡ください。\n受取時間を過ぎてもお越しにならない場合は、お電話することがあります。\n食物アレルギーのある方は、ご注文前にお電話でご確認ください。',
     cancelText: '受取日の前日までにお電話でご連絡ください。当日のキャンセルは、仕込みの都合によりお受けできない場合があります。',
-    storePayText: '受け取りの際に、店頭でお支払いください。', lineUrl: 'https://lin.ee/5upn3PO', uberUrl: '',
+    storePayText: '受け取りの際に、店頭でお支払いください。', lineUrl: 'https://lin.ee/5upn3PO', uberUrl: '', rocketUrl: '',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('東京都葛飾区堀切4-8-11'),
     mapQuery: '東京都葛飾区堀切4-8-11', instagramUrl: '', companyUrl: 'https://ikushika.com/company', contactUrl: 'https://ikushika.com/contact',
     closedWeekdays: [], closedDates: [], openDates: [], pickupStart: '11:00', pickupEnd: '19:00', interval: 30, leadMinutes: 60,
@@ -971,7 +973,8 @@ function itemTag(m, long) {
 
 /* ---------- カート ---------- */
 const menuById = id => S.menu.find(m => m.id === id);
-const imgOf = m => (m && (m.image || IMG[m.id])) || '';
+// 画像URL列が https:// のときだけ使う（値段などが入っていても、元の写真を出す）
+const imgOf = m => (m && (/^(https?:\/\/|data:image\/)/.test(String(m.image || '').trim()) ? String(m.image).trim() : IMG[m.id])) || '';
 function unitPrice(l) { const m = menuById(l.id); if (!m) return 0; return m.price + m.options.filter(o => l.options.indexOf(o.name) >= 0).reduce((s, o) => s + o.price, 0); }
 function cartQty() { return S.cart.reduce((s, l) => s + l.qty, 0); }
 function cartTotal() { return S.cart.reduce((s, l) => s + unitPrice(l) * l.qty, 0); }
@@ -1191,16 +1194,19 @@ function renderDelivery() {
   const c = S.cfg;
   $('#delivery').innerHTML =
     '<h3 class="serif">デリバリーをご希望の方へ</h3>' +
-    '<p class="lead">Uber Eatsでもご注文いただけます。デリバリーは配達手数料などがかかるため、お店で受け取れる方は、このページからのご注文がおすすめです。</p>' +
+    '<p class="lead">Uber Eats・ロケットナウでもご注文いただけます。お店で受け取れる方は、手数料のかからないこのページからのご注文がおすすめです。</p>' +
     '<div class="compare">' +
     '<div class="cmp best"><span class="rec">おすすめ</span><b>店頭受け取り</b><ul><li>このページから注文</li><li>手数料なし</li><li>時間を選んで待たずに受け取り</li></ul></div>' +
-    '<div class="cmp"><b>デリバリー</b><ul><li>Uber Eatsから注文</li><li>配達手数料・サービス料がかかります</li><li>ご自宅・職場までお届け</li></ul></div>' +
+    '<div class="cmp"><b>デリバリー</b><ul><li>Uber Eats・ロケットナウから注文</li><li>料金・手数料はアプリごとにちがいます</li><li>ご自宅・職場までお届け</li></ul></div>' +
     '</div>' +
     '<div class="delivery-actions">' +
     '<a class="btn" href="#menu">店頭受け取りで注文する</a>' +
-    '<a class="btn ghost" id="uberBtn" href="' + esc(c.uberUrl || '#') + '" target="_blank" rel="noopener">Uber Eatsで注文する' + ICON.ext + '</a>' +
-    '</div>';
+    '<div class="dlv-apps">' +
+    '<a class="btn ghost" id="uberBtn" href="' + esc(c.uberUrl || '#') + '" target="_blank" rel="noopener">Uber Eats' + ICON.ext + '</a>' +
+    '<a class="btn ghost" id="rocketBtn" href="' + esc(c.rocketUrl || '#') + '" target="_blank" rel="noopener">ロケットナウ' + ICON.ext + '</a>' +
+    '</div></div>';
   $('#uberBtn').onclick = e => { if (!c.uberUrl) { e.preventDefault(); toast('Uber Eatsは準備中です'); } };
+  $('#rocketBtn').onclick = e => { if (!c.rocketUrl) { e.preventDefault(); toast('ロケットナウは準備中です'); } };
 }
 
 // プライバシーポリシー（設定シートが空欄なら、同じフォルダの privacy.html）

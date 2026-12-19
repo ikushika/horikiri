@@ -389,7 +389,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .wk-acts .btn.two b{font-size:17px;font-weight:800}
 .wk-acts .btn.two small{font-size:12px;font-weight:700;opacity:.8}
 .wk-acts #wkCancel{flex:0 0 auto;min-width:78px}
-/* デリバリー（Uber Eats・ロケットナウ）：支払い済み・未払いの下に。押すと伝票番号の入力欄が出る */
+/* デリバリー（Uber Eats・ロケットナウ）：支払い済み・未払いの下に。押すと注文番号の入力欄が出る */
 :root{--dlv-uber:var(--green);--dlv-rocket:var(--orange)} /* Uber Eats＝緑・ロケットナウ＝オレンジ */
 .walk-btn.dlv-btn{background:var(--green);box-shadow:0 4px 12px rgba(31,138,76,.28)}
 #wkDlvNo{display:block;width:100%;height:64px;border:2px solid var(--ink);border-radius:12px;padding:0 16px;font-size:32px;font-weight:800;letter-spacing:.08em;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;background:#fff;color:var(--ink);outline:0}
@@ -1655,7 +1655,7 @@ table.st.mini-t{min-width:480px}
         <label class="fl"><span>備考<small>任意</small></span><input type="text" id="wkNote" maxlength="300" autocomplete="off"></label>
       </details>
       <div class="wk-dlvbox" id="wkDlvBox" hidden>
-        <h4 class="wk-h"><label for="wkDlvNo" id="wkDlvLab">伝票番号</label><small>アプリのタブレットに出ている注文の番号。伝票に大きく印刷します</small></h4>
+        <h4 class="wk-h"><label for="wkDlvNo" id="wkDlvLab">注文番号</label><small>アプリのタブレットに出ている注文の番号。伝票に大きく印刷します</small></h4>
         <input type="text" id="wkDlvNo" maxlength="20" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="例）A1B2C">
 
         <div id="wkDlvAppsWrap">
@@ -2087,9 +2087,9 @@ function slipModel(o, test, why) {
     if (last) { add('変更 ' + (m ? m[1] : ''), { em: true }); (m ? m[2] : last).split('、').forEach(x => add('・' + slipText(x))); }
   }
   if (kind !== 'n' || rev > 0 || why === 'paid') L.push({ hr: 1 });
-  if (isDlv(o)) { // デリバリー：アプリの名前と伝票番号を大きく（配達員さんへの受け渡しで照らし合わせる）
+  if (isDlv(o)) { // デリバリー：アプリの名前と注文番号を大きく（配達員さんへの受け渡しで照らし合わせる）
     add(' ' + dlvName(o) + ' ', { c: true, dw: true, dh: true, em: true, rev: true });
-    add('伝票番号', { c: true });
+    add('注文番号', { c: true });
     const no = String(o.dlvNo || '').trim() || '（番号なし）';
     add(no, cw(no) <= 12 ? { c: true, em: true, sz: 4 } : cw(no) <= 16 ? { c: true, em: true, sz: 3 } : { c: true, em: true, dw: true, dh: true });
   } else if (o.source === 'store') add(' 店頭 ' + (o.no || shortNo(o.id)) + '番 ', { c: true, dw: true, dh: true, em: true, rev: true });
@@ -3922,7 +3922,7 @@ async function editSave(force) {
   if (!W.edit || W.busy) return;
   const E = W.edit;
   const items = W.lines.filter(l => l.qty > 0).map(l => ({ id: l.id, options: l.opts.slice(), qty: l.qty }));
-  if (E.dlv && !dlvNoIn()) { $('#wkDlvNo').focus(); toast('伝票番号を入れてください', null, true); return; }
+  if (E.dlv && !dlvNoIn()) { $('#wkDlvNo').focus(); toast('注文番号を入れてください', null, true); return; }
   if (!E.locked && !items.length) { toast('お弁当が1つもありません。注文をやめるときは、カードの「キャンセル」を使ってください', null, true); return; }
   const phone = $('#wkPhone').value.replace(/[^\d]/g, '');
   const date = $('#wkDate').value, time = $('#wkEdTime').value;
@@ -4101,13 +4101,13 @@ function renderWalk() {
   if (E || W.when === 'day') over.length = 0; // 修正・別の日の残りの確認は、保存のときにサーバーで
   $('#wkWarn').hidden = !over.length;
   $('#wkWarn').textContent = over.length ? '在庫タブの残りを超えています：' + over.join('、') + '。実物があれば、このまま登録できます（残りは0になります）。' : '';
-  // デリバリーの入力画面：受け取り・払い方・クーポン・もうお渡しした はなし。伝票番号 → アプリ →「伝票を印刷」
+  // デリバリーの入力画面：受け取り・払い方・クーポン・もうお渡しした はなし。注文番号 → アプリ →「伝票を印刷」
   const DM = !E && W.mode === 'dlv', dl = DM ? W.dlv : '', dlE = E && E.dlv ? E.dlv : '';
   if (DM) W.when = 'now';
   document.querySelectorAll('#wkDlvApps [data-dlv]').forEach(b => { const on = b.dataset.dlv === dl; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('#wkDlvBox').hidden = !(DM || dlE);
   $('#wkDlvAppsWrap').hidden = !DM;
-  $('#wkDlvLab').textContent = dlE ? DLV[dlE] + ' の伝票番号' : '伝票番号';
+  $('#wkDlvLab').textContent = dlE ? DLV[dlE] + ' の注文番号' : '注文番号';
   $('#wkWhenH').hidden = $('#wkWhen').hidden = !!E || DM;
   $('#wkPayH').hidden = $('#wkPay').hidden = !!E || DM;
   $('#wkCpBox').hidden = DM || !!dlE;
@@ -4137,7 +4137,7 @@ function renderWalk() {
     $('#wkDlvSave').style.setProperty('--dlvc', dl === 'rocketnow' ? 'var(--dlv-rocket)' : dl ? 'var(--dlv-uber)' : 'var(--ink)');
     $('#wkDlvSave').disabled = !n || W.busy || !W.menu || !no || !dl;
     $('#wkDlvSave').innerHTML = W.busy ? '<b>登録しています…</b>' : '<b>▶ ' + (pr ? '伝票を印刷' : '登録する') + '</b><small class="num">' +
-      (!n ? '商品を選んでください' : !no ? '伝票番号を入れてください' : !dl ? 'Uber Eats か ロケットナウ を選んでください' : esc(DLV[dl]) + '・' + esc(no) + '・' + n + '個' + (amt != null ? '・' + yen(amt) : '')) + '</small>';
+      (!n ? '商品を選んでください' : !no ? '注文番号を入れてください' : !dl ? 'Uber Eats か ロケットナウ を選んでください' : esc(DLV[dl]) + '・' + esc(no) + '・' + n + '個' + (amt != null ? '・' + yen(amt) : '')) + '</small>';
   }
   if (E) {
     const sub = wkTotal(), cp = $('#wkCoupon').value.trim();
@@ -4152,7 +4152,7 @@ function wkUnitDlv(l, app) {
   return d.price + l.opts.reduce((t, n) => t + (d.opts && d.opts[n] != null ? d.opts[n] : 0), 0);
 }
 const wkTotalDlv = app => W.lines.reduce((t, l) => { const u = wkUnitDlv(l, app); return t == null || u == null ? null : t + u * l.qty; }, 0);
-// デリバリーの伝票番号：英数字とハイフンだけ・大文字（「#A1B2C」→「A1B2C」）
+// デリバリーの注文番号：英数字とハイフンだけ・大文字（「#A1B2C」→「A1B2C」）
 const dlvNoIn = () => $('#wkDlvNo').value.replace(/[０-９Ａ-Ｚａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[^0-9A-Za-z-]/g, '').toUpperCase().slice(0, 20);
 function setDlv(app) {
   if (W.busy || W.mode !== 'dlv') return;
@@ -4162,7 +4162,7 @@ async function walkSave(paid, force) {
   const items = W.lines.filter(l => l.qty > 0).map(l => ({ id: l.id, options: l.opts.slice(), qty: l.qty }));
   if (!items.length || W.busy) return;
   const dm = W.mode === 'dlv', dl = dm ? W.dlv : '', dlNo = dm ? dlvNoIn() : '';
-  if (dm && !dlNo) { $('#wkDlvNo').focus(); toast('伝票番号を入れてください', null, true); return; }
+  if (dm && !dlNo) { $('#wkDlvNo').focus(); toast('注文番号を入れてください', null, true); return; }
   if (dm && !dl) { toast('Uber Eats か ロケットナウ を選んでください', null, true); return; }
   if (dl) paid = true;
   paid = paid !== false || (W.when === 'now' && $('#wkHanded').checked);
@@ -4206,7 +4206,7 @@ async function walkSave(paid, force) {
 function showWalkDone(o, paid) {
   const no = o.no || shortNo(o.id), done = o.status === ST.DONE;
   $('#wkForm').hidden = true; $('#wkDone').hidden = false;
-  $('#wdNo').previousElementSibling.textContent = isDlv(o) ? dlvName(o) + ' の伝票番号' : '伝票番号';
+  $('#wdNo').previousElementSibling.textContent = isDlv(o) ? dlvName(o) + ' の注文番号' : '伝票番号';
   $('#wdNo').nextElementSibling.hidden = isDlv(o);
   $('#wdNo').parentElement.classList.toggle('dlv', isDlv(o));
   if (isDlv(o)) {
@@ -4216,7 +4216,7 @@ function showWalkDone(o, paid) {
     $('#wdId').textContent = 'No.' + o.id + '・' + o.time + '・' + yen(o.total) + '（' + o.qty + '個）・アプリでお会計済み';
     $('#wdItems').innerHTML = String(o.itemsText || '').split('\n').filter(Boolean).map(t => { const m = t.match(/^(.*) ×(\d+)$/); return '<li><span class="num">×' + esc(m ? m[2] : '') + '</span>' + esc(m ? m[1] : t) + '</li>'; }).join('');
     $('#wdHint').textContent = (pr ? '伝票を印刷しています。' : 'この端末は伝票を自動で印刷しない設定です（もう1台のタブレットから出ます。出ないときは注文カードの「伝票を印刷」）。') +
-      '配達員さんが来たら、伝票番号「' + (o.dlvNo || '') + '」を確かめてお渡しし、注文カードの「受け渡し済みにする」を押してください。売上・レジ締めには入れず、デリバリーとして別に数えます。';
+      '配達員さんが来たら、注文番号「' + (o.dlvNo || '') + '」を確かめてお渡しし、注文カードの「受け渡し済みにする」を押してください。売上・レジ締めには入れず、デリバリーとして別に数えます。';
     $('#walk .modal-box').scrollTop = 0;
     setTimeout(() => $('#wdNext').focus(), 30);
     return;
@@ -5312,7 +5312,7 @@ const Demo = (function () {
           if (!discount) return Promise.resolve({ ok: false, error: 'このクーポンは、この注文では使えません' });
         }
         const dlvA = b.delivery && DLV[b.delivery.app] ? b.delivery.app : '', dlvN = dlvA ? String(b.delivery.no || '').toUpperCase().replace(/[^0-9A-Z-]/g, '').slice(0, 20) : '';
-        if (b.delivery && !dlvN) return Promise.resolve({ ok: false, error: 'デリバリーの伝票番号を入れてください' });
+        if (b.delivery && !dlvN) return Promise.resolve({ ok: false, error: 'デリバリーの注文番号を入れてください' });
         const total0 = sub - discount, paid0 = b.paid === true || b.handed;
         if (b.expect != null && Number(b.expect) !== total0) return Promise.resolve({ ok: false, code: 'total', total: total0, error: '合計が ' + yen(total0) + ' に変わりました。金額を確かめて、もう一度お会計してください' });
         const tend = paid0 && (b.payType || '現金') === '現金' && b.tendered != null && b.tendered !== '' ? Math.floor(Number(b.tendered)) : null;

@@ -3569,7 +3569,7 @@ function renderDlvSales(d) {
     '<tr><td>入金見込み</td><td class="strong">' + yen(x.net) + '</td></tr>' +
     '<tr><td>原価</td><td>−' + yen(x.cost) + '</td></tr>' +
     '<tr><td>粗利<small class="sub">入金見込み−原価（税込）</small></td><td class="strong">' + yen(x.profit) + '</td></tr></tbody></table>';
-  $('#sDlvNote').textContent = '値段はスプレッドシートのメニューシート「Uber価格」「ロケットナウ価格」（空欄はお店の値段×倍率）。手数料は設定シートの「デリバリー手数料」' + (c.pay ? '' : '（決済手数料は未設定＝0%）') + '。お弁当の数は製造数・在庫には入ります。';
+  $('#sDlvNote').textContent = '値段はスプレッドシートのメニューシート「Uber価格」「ロケットナウ価格」（空欄はお店の値段×倍率）。手数料は設定シートの「デリバリー手数料」' + (c.pay ? '' : '（決済手数料込み）') + '。お弁当の数は製造数・在庫には入ります。';
 }
 function renderCustomers(d) {
   const c = d.customers;

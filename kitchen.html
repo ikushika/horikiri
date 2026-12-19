@@ -1260,6 +1260,7 @@ table.st.mini-t{min-width:480px}
         <div class="panel" id="sDlvP" hidden>
           <h2><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6M6 14l3-7h5l4 7M12 7V4"/></svg>デリバリー<small>売上には入れていません</small></h2>
           <ul class="rank" id="sDlv"></ul>
+          <div class="tbl-wrap" id="sDlvSum"></div>
           <p class="rank-note" id="sDlvNote"></p>
         </div>
       </div>
@@ -1656,6 +1657,7 @@ table.st.mini-t{min-width:480px}
       <div class="wk-dlvbox" id="wkDlvBox" hidden>
         <h4 class="wk-h"><label for="wkDlvNo" id="wkDlvLab">伝票番号</label><small>アプリのタブレットに出ている注文の番号。伝票に大きく印刷します</small></h4>
         <input type="text" id="wkDlvNo" maxlength="20" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="例）A1B2C">
+
         <div id="wkDlvAppsWrap">
           <h4 class="wk-h">アプリ<small>どちらの注文か選んでください</small></h4>
           <div class="wk-dlvapp" id="wkDlvApps" role="group" aria-label="アプリ"><button type="button" data-dlv="uber" aria-pressed="false">Uber Eats</button><button type="button" data-dlv="rocketnow" aria-pressed="false">ロケットナウ</button></div>
@@ -3560,7 +3562,14 @@ function renderDlvSales(d) {
   if (!x || !x.orders) return;
   $('#sDlv').innerHTML = x.apps.map(a => '<li><span class="no"></span><span class="nm">' + esc(a.label) + '</span><span class="v">' + a.orders + '件<small>' + a.qty + '個・' + yen(a.sales) + '</small></span><span class="meter"><i style="width:' + Math.max(2, a.orders / x.orders * 100) + '%"></i></span></li>').join('') +
     (x.apps.length > 1 ? '<li><span class="no"></span><span class="nm"><b>合計</b></span><span class="v">' + x.orders + '件<small>' + x.qty + '個・' + yen(x.sales) + '</small></span></li>' : '');
-  $('#sDlvNote').textContent = '金額はお店のメニューの値段で計算しています（アプリの価格・手数料は入っていません）。お弁当の数は製造数・在庫には入ります。';
+  const c = x.cfg || {};
+  $('#sDlvSum').innerHTML = x.net == null ? '' : '<table class="st mini-t"><tbody>' +
+    '<tr><td>売上（アプリの値段）</td><td class="strong">' + yen(x.sales) + '</td></tr>' +
+    '<tr><td>手数料<small class="sub">' + (c.rate != null ? c.rate + '%' + (c.tax ? '＋消費税' : '') : '') + (c.pay ? '・決済 ' + c.pay + '%' : '') + '</small></td><td>−' + yen(x.fee) + '</td></tr>' +
+    '<tr><td>入金見込み</td><td class="strong">' + yen(x.net) + '</td></tr>' +
+    '<tr><td>原価</td><td>−' + yen(x.cost) + '</td></tr>' +
+    '<tr><td>粗利<small class="sub">入金見込み−原価（税込）</small></td><td class="strong">' + yen(x.profit) + '</td></tr></tbody></table>';
+  $('#sDlvNote').textContent = '値段はスプレッドシートのメニューシート「Uber価格」「ロケットナウ価格」（空欄はお店の値段×倍率）。手数料は設定シートの「デリバリー手数料」' + (c.pay ? '' : '（決済手数料は未設定＝0%）') + '。お弁当の数は製造数・在庫には入ります。';
 }
 function renderCustomers(d) {
   const c = d.customers;
@@ -4053,6 +4062,8 @@ function renderWalk() {
   if ($('#walk').hidden || $('#wkForm').hidden) return;
   const items = (W.menu || []).filter(m => m.visible !== false);
   const E = W.edit, locked = !!(E && E.locked);
+  const noPrice = (!E && W.mode === 'dlv') || !!(E && E.dlv); // デリバリーはアプリの値段なので、お店の値段は出さない
+  const dApp = !E && W.mode === 'dlv' ? W.dlv : ''; // アプリを選んだら、行にそのアプリの値段
   $('#wkMenu').hidden = locked; $('#wkMenu').previousElementSibling.hidden = locked;
   $('#wkMenu').innerHTML = !W.menu ? '<div class="wk-msg">' + esc(W.menuErr || 'メニューを読み込んでいます…') + '</div>' :
     !items.length ? '<div class="wk-msg">注文ページに出している商品がありません</div>' :
@@ -4062,7 +4073,7 @@ function renderWalk() {
       if (c && c.state === 'stop') tag = '<em class="zero">販売停止中</em>';
       else if (c && c.stockLeft != null) { const left = c.stockLeft - q; tag = '<em class="' + (left <= 0 ? 'zero' : left <= 3 ? 'low' : '') + '">残り' + Math.max(0, left) + '</em>'; }
       else if (c && c.state === 'today') tag = '<em class="zero">今日売切中</em>';
-      return '<button type="button" class="wm' + (q ? ' in' : '') + '" data-wadd="' + esc(m.id) + '"><b>' + dotHtml(colorOf(m)) + esc(m.name) + '</b><span class="num">' + yen(m.price) + '</span>' + tag + (q ? '<i class="num">' + q + '</i>' : '') + '</button>';
+      return '<button type="button" class="wm' + (q ? ' in' : '') + '" data-wadd="' + esc(m.id) + '"><b>' + dotHtml(colorOf(m)) + esc(m.name) + '</b>' + (noPrice ? '' : '<span class="num">' + yen(m.price) + '</span>') + tag + (q ? '<i class="num">' + q + '</i>' : '') + '</button>';
     }).join('');
   $('#wkLines').innerHTML = !W.lines.length ? '<li class="wk-msg">上の商品を押すと、ここに入ります</li>' : W.lines.map((l, i) => {
     const m = wkItem(l.id) || { name: l.name || '（メニューから消えた商品）', options: [] };
@@ -4073,9 +4084,10 @@ function renderWalk() {
       if (oc && oc.state === 'stop') note = ' <small class="ng">停止中</small>';
       else if (oc && oc.left != null) { const left = oc.left - wkOptQty(o.name); note = ' <small' + (left < 0 || (!on && left <= 0) ? ' class="ng"' : '') + '>残り' + Math.max(0, left) + '</small>'; }
       return '<button type="button" class="wo' + (on ? ' on' : '') + '" data-wopt="' + i + '" data-name="' + esc(o.name) + '" aria-pressed="' + on + '">' + esc(o.name) +
-        (o.price ? ' <small>' + (o.price > 0 ? '+' : '−') + Math.abs(o.price) + '</small>' : '') + note + '</button>';
+        (o.price && !noPrice ? ' <small>' + (o.price > 0 ? '+' : '−') + Math.abs(o.price) + '</small>' : '') + note + '</button>';
     }).join('');
-    return '<li class="wl"><div class="wl-top"><b>' + dotHtml(colorOf({ id: l.id, name: m.name })) + esc(m.name) + '</b><span class="num">' + yen(wkUnit(l) * l.qty) + '</span></div>' +
+    const du = dApp ? wkUnitDlv(l, dApp) : null;
+    return '<li class="wl"><div class="wl-top"><b>' + dotHtml(colorOf({ id: l.id, name: m.name })) + esc(m.name) + '</b>' + (du != null ? '<span class="num">' + yen(du * l.qty) + '</span>' : noPrice ? '' : '<span class="num">' + yen(wkUnit(l) * l.qty) + '</span>') + '</div>' +
       '<div class="wl-bot"><div class="wl-opts">' + opts + '</div><div class="wl-step">' +
       '<button type="button" data-wstep="' + i + '" data-d="-1" aria-label="1つ減らす">' + MINUS_SVG + '</button><b class="num">' + l.qty + '</b>' +
       '<button type="button" data-wstep="' + i + '" data-d="1" aria-label="1つ増やす">' + PLUS_SVG + '</button></div></div></li>';
@@ -4121,11 +4133,11 @@ function renderWalk() {
   $('#wkUnpaid').innerHTML = W.busy && W.paying === false ? '<b>登録しています…</b>' : '<b>未払い</b><small>' + (handedNow ? 'お渡し済みは選べません' : W.when === 'day' ? '受け取りの日にお会計' : 'あとでお会計') + '</small>';
   $('#wkUnpaid').title = handedNow ? 'もうお渡ししたときは、支払い済みで登録します' : '受け取りのときにお会計する';
   if (DM) {
-    const pr = prnOn() && PR.cfg.auto !== false, no = dlvNoIn();
+    const pr = prnOn() && PR.cfg.auto !== false, no = dlvNoIn(), amt = dl ? wkTotalDlv(dl) : null;
     $('#wkDlvSave').style.setProperty('--dlvc', dl === 'rocketnow' ? 'var(--dlv-rocket)' : dl ? 'var(--dlv-uber)' : 'var(--ink)');
     $('#wkDlvSave').disabled = !n || W.busy || !W.menu || !no || !dl;
     $('#wkDlvSave').innerHTML = W.busy ? '<b>登録しています…</b>' : '<b>▶ ' + (pr ? '伝票を印刷' : '登録する') + '</b><small class="num">' +
-      (!n ? '商品を選んでください' : !no ? '伝票番号を入れてください' : !dl ? 'Uber Eats か ロケットナウ を選んでください' : esc(DLV[dl]) + '・' + esc(no) + '・' + n + '個') + '</small>';
+      (!n ? '商品を選んでください' : !no ? '伝票番号を入れてください' : !dl ? 'Uber Eats か ロケットナウ を選んでください' : esc(DLV[dl]) + '・' + esc(no) + '・' + n + '個' + (amt != null ? '・' + yen(amt) : '')) + '</small>';
   }
   if (E) {
     const sub = wkTotal(), cp = $('#wkCoupon').value.trim();
@@ -4133,6 +4145,13 @@ function renderWalk() {
     $('#wkEditSave').innerHTML = W.busy ? '<b>保存しています…</b>' : '<b>変更を保存</b><small class="num">' + (n ? n + '個・' + yen(sub) + (cp ? '（クーポン前）' : '') : 'お弁当がありません') + '</small>';
   }
 }
+// デリバリーの値段（スプレッドシートの「Uber価格」「ロケットナウ価格」・倍率から。お客様のページには出ない）。古い Code.gs なら null
+function wkUnitDlv(l, app) {
+  const m = wkItem(l.id), d = m && m.dlv && m.dlv[app];
+  if (!d) return null;
+  return d.price + l.opts.reduce((t, n) => t + (d.opts && d.opts[n] != null ? d.opts[n] : 0), 0);
+}
+const wkTotalDlv = app => W.lines.reduce((t, l) => { const u = wkUnitDlv(l, app); return t == null || u == null ? null : t + u * l.qty; }, 0);
 // デリバリーの伝票番号：英数字とハイフンだけ・大文字（「#A1B2C」→「A1B2C」）
 const dlvNoIn = () => $('#wkDlvNo').value.replace(/[０-９Ａ-Ｚａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[^0-9A-Za-z-]/g, '').toUpperCase().slice(0, 20);
 function setDlv(app) {
@@ -4688,8 +4707,9 @@ function reportModel(ds, orders, reg) {
     let dq = 0; dlv.forEach(o => (o.lines || []).forEach(l => { dq += Number(l.qty) || 0; }));
     row('■ デリバリー（' + dlv.length + '件・' + dq + '点）', yen(sum(dlv)), { em: true });
     Object.keys(DLV).forEach(k => by(DLV[k], dlv.filter(o => o.source === k)));
+    const fee = dlv.reduce((t, o) => t + (Number(o.dlvFee) || 0), 0);
+    if (dlv.some(o => o.dlvFee != null)) { row('　手数料', '−' + yen(fee)); row('　入金見込み', yen(sum(dlv) - fee), { em: true }); }
     add('　※売上・レジ締めには入れていません');
-    add('　　（お店のメニューの値段で計算）');
   }
   hr();
   // 商品別（お会計が済んだ注文）
@@ -5302,7 +5322,7 @@ const Demo = (function () {
         const o = { id: t.date.slice(5).replace('-', '') + '-' + String(seq).padStart(3, '0'), created: Date.now(), date: t.date, time: b.time && b.time !== 'now' ? b.time : t.hm,
           name: String(c.name || '').trim(), phone: c.phone || '', itemsText: text.join(' / '), qty: ls.reduce((s2, l) => s2 + l.qty, 0), total: sub - discount,
           payMethod: '店頭払い', payState: b.paid === true || b.handed ? PS.STORE_PAID : PS.UNPAID, status: b.handed ? ST.DONE : ST.NEW, chopsticks: c.chopsticks || '必要', note: c.note || '', source: 'store', coupon: code, discount: discount, lines: ls, storePay: b.payType || '現金', tendered: tend, change: tend == null ? null : tend - total0 };
-        if (dlvA) Object.assign(o, { payMethod: 'デリバリー', payState: PS.DELIVERY, source: dlvA, dlvNo: dlvN, storePay: '', tendered: null, change: null });
+        if (dlvA) { const dt = ls.reduce((t, l) => t + Math.round(l.unit * 1.35) * l.qty, 0); Object.assign(o, { payMethod: 'デリバリー', payState: PS.DELIVERY, source: dlvA, dlvNo: dlvN, storePay: '', tendered: null, change: null, total: dt, dlvFee: Math.round(dt * 0.385) }); }
         orders.push(o);
         const res = { ok: true, order: { id: o.id, no: seq, date: o.date, time: o.time, name: o.name, phone: o.phone, qty: o.qty, subtotal: sub, discount: discount, total: o.total, itemsText: text.join('\n'), status: o.status, storePay: o.storePay, payState: o.payState,
           source: o.source, payMethod: o.payMethod, dlvNo: o.dlvNo || '', created: o.created, coupon: code, tendered: o.tendered, change: o.change, lines: ls.map(l => ({ id: l.id, name: l.name, options: l.options, unit: l.unit, qty: l.qty })) } };
@@ -5466,7 +5486,7 @@ function bind() {
   $('#wkPay').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { W.pay = b.dataset.p; walkDirty(); renderWalk(); } });
   $('#wkDlvApps').addEventListener('click', e => { const b = e.target.closest('[data-dlv]'); if (b) setDlv(b.dataset.dlv); });
   $('#wkDlvNo').addEventListener('input', () => { walkDirty(); renderWalk(); });
-  $('#wkDlvNo').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (W.edit) return; if (!$('#wkDlvSave').disabled) walkSave(true); });
+  $('#wkDlvNo').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); $('#wkDlvNo').blur(); if (!W.edit && !$('#wkDlvSave').disabled) walkSave(true); });
   $('#wkDlvSave').onclick = () => walkSave(true);
   $('#wkHanded').addEventListener('change', () => { walkDirty(); renderWalk(); });
   ['#wkName', '#wkPhone', '#wkCoupon', '#wkNote'].forEach(x => $(x).addEventListener('input', walkDirty));

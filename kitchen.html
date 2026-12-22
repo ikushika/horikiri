@@ -1371,7 +1371,7 @@ table.st.mini-t{min-width:480px}
     <div class="mv-head"><h2>商品</h2><button class="btn primary" id="mAdd" type="button">＋ 商品を追加</button></div>
     <ul class="mgrid" id="mList"></ul>
     <div class="mv-head"><h2>オプションの原価</h2></div>
-    <p class="mv-note">オプションを付けたときに増える原価（1食あたり・税込）を、オプションごとに入れます。例：ご飯大盛り＝増えるご飯の分、十穀米に変更＝十穀米の分。</p>
+    <p class="mv-note">オプションを付けたときに増える原価（1食あたり・税抜）を、オプションごとに入れます。例：ご飯大盛り＝増えるご飯の分、十穀米に変更＝十穀米の分。</p>
     <div class="panel"><ul class="oc-list" id="ocList"></ul></div>
   </main>
 
@@ -1514,9 +1514,9 @@ table.st.mini-t{min-width:480px}
     <div class="fl"><span>色<small>注文カードなどで、商品名の左に丸で出ます。お弁当は、選ばなければ自動の色</small></span><div class="swatches" id="meColor"></div></div>
     <div class="fsw"><div><b>注文ページに出す</b><small>オフにすると、お客様のページに出なくなります（あとで戻せます）</small></div><button class="sw" id="meVisible" type="button" aria-label="注文ページに出す"></button></div>
     <div class="cost-box">
-      <h4>原価（1食あたり・税込）</h4>
-      <p class="hint">新商品のレシピに書いてある1食の原価を入れてください。容器・ふたなども含めた金額にしておくと、粗利が正確になります。大盛りなどオプションの分は、メニュー画面の「オプションの原価」で入れます。</p>
-      <span class="yen-in big"><input type="number" id="meCost" inputmode="decimal" min="0" step="0.1" placeholder="未登録" aria-label="原価（1食あたり・税込）"><span>円</span></span>
+      <h4>原価（1食あたり・税抜）</h4>
+      <p class="hint">新商品のレシピに書いてある1食の原価（税抜）を入れてください。容器・ふたなども含めた金額にしておくと、粗利が正確になります。大盛りなどオプションの分は、メニュー画面の「オプションの原価」で入れます。</p>
+      <span class="yen-in big"><input type="number" id="meCost" inputmode="decimal" min="0" step="0.1" placeholder="未登録" aria-label="原価（1食あたり・税抜）"><span>円</span></span>
       <div class="cost-sum" id="meCostSum"></div>
     </div>
     <div class="modal-acts"><button class="btn ghost" id="meCancel" type="button">やめる</button><button class="btn primary" id="meSave" type="button">保存する</button></div>
@@ -3567,8 +3567,8 @@ function renderDlvSales(d) {
     '<tr><td>売上（アプリの値段）</td><td class="strong">' + yen(x.sales) + '</td></tr>' +
     '<tr><td>手数料<small class="sub">' + (c.rate != null ? c.rate + '%' + (c.tax ? '＋消費税' : '') : '') + (c.pay ? '・決済 ' + c.pay + '%' : '') + '</small></td><td>−' + yen(x.fee) + '</td></tr>' +
     '<tr><td>入金見込み</td><td class="strong">' + yen(x.net) + '</td></tr>' +
-    '<tr><td>原価</td><td>−' + yen(x.cost) + '</td></tr>' +
-    '<tr><td>粗利<small class="sub">入金見込み−原価（税込）</small></td><td class="strong">' + yen(x.profit) + '</td></tr></tbody></table>';
+    '<tr><td>原価<small class="sub">税抜</small></td><td>−' + yen(x.cost) + '</td></tr>' +
+    '<tr><td>粗利<small class="sub">' + (x.netEx != null ? '税抜の入金見込み ' + yen(x.netEx) + ' − 原価' : '入金見込み − 原価') + '</small></td><td class="strong">' + yen(x.profit) + '</td></tr></tbody></table>';
   $('#sDlvNote').textContent = '値段はスプレッドシートのメニューシート「Uber価格」「ロケットナウ価格」（空欄はお店の値段×倍率）。手数料は設定シートの「デリバリー手数料」' + (c.pay ? '' : '（決済手数料込み）') + '。お弁当の数は製造数・在庫には入ります。';
 }
 function renderCustomers(d) {
